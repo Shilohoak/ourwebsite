@@ -128,6 +128,18 @@ textarea:focus-visible,
   }
 }
 
+/* Validation messages must stay readable on the dark green form sections. */
+.wpforms-container label.wpforms-error,
+.wpforms-container em.wpforms-error {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  font-size: 14px;
+  color: #990000 !important;
+  background: #fff;
+  border-radius: 3px;
+}
+
 /* ---- Accessibility button and panel ---- */
 
 .site-a11y {

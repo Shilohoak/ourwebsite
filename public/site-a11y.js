@@ -53,6 +53,14 @@
     new MutationObserver(linkFormErrors).observe(form, { childList: true, subtree: true });
   });
 
+  // WPForms' spam traps must stay empty: a filled one silently discards the message.
+  // Keep them away from screen readers and browser autofill.
+  document.querySelectorAll('.wpforms-form input[tabindex="-1"]').forEach(function (trap) {
+    if (trap.name.indexOf('wpforms[fields]') !== 0) return;
+    trap.setAttribute('autocomplete', 'off');
+    (trap.closest('.wpforms-field') || trap).setAttribute('aria-hidden', 'true');
+  });
+
   // Third-party frames arrive after load, some without a useful title.
   until(function () { return document.querySelector('#bit-assist-widget-iframe'); }, function (frame) {
     frame.title = 'Contact options: call, free consultation, patient portal, Alma insurance';

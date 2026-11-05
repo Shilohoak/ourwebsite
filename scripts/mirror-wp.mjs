@@ -83,6 +83,11 @@ function improveSeo(input, slug) {
     html = html.replace('</head>', `<meta property="og:image" content="${SHARE_IMAGE}" />\n<meta name="twitter:image" content="${SHARE_IMAGE}" />\n</head>`);
   }
 
+  // Search engines and screen readers need to know where "Read more" goes.
+  if (slug === '') {
+    html = html.replace(/(elementor-button-text">Read more)(<\/span>)/i, '$1<span class="screen-reader-text"> about Shiloh Oak</span>$2');
+  }
+
   // There is no site search here, so do not advertise one to Google.
   html = html.replace(/,"potentialAction":\{"@type":"SearchAction"[^}]*\}/g, '');
 

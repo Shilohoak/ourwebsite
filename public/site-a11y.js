@@ -55,11 +55,18 @@
 
   // WPForms' spam traps must stay empty: a filled one silently discards the message.
   // Keep them away from screen readers and browser autofill.
-  document.querySelectorAll('.wpforms-form input[tabindex="-1"]').forEach(function (trap) {
-    if (trap.name.indexOf('wpforms[fields]') !== 0) return;
-    trap.setAttribute('autocomplete', 'off');
-    (trap.closest('.wpforms-field') || trap).setAttribute('aria-hidden', 'true');
-  });
+  function protectTraps() {
+    document.querySelectorAll('.wpforms-form input[tabindex="-1"]').forEach(function (trap) {
+      if (trap.name.indexOf('wpforms[fields]') !== 0) return;
+      trap.setAttribute('autocomplete', 'off');
+      (trap.closest('.wpforms-field') || trap).setAttribute('aria-hidden', 'true');
+    });
+  }
+  // WPForms finishes setting these fields up after this script has run.
+  protectTraps();
+  window.addEventListener('load', protectTraps);
+  setTimeout(protectTraps, 2000);
+  document.addEventListener('focusin', protectTraps);
 
   // Third-party frames arrive after load, some without a useful title.
   until(function () { return document.querySelector('#bit-assist-widget-iframe'); }, function (frame) {

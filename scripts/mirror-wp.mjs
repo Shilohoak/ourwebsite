@@ -50,7 +50,6 @@ const DESCRIPTIONS = {
   'category/mental-health': 'Articles on mental health care, ADHD treatment and psychiatric support in Texas and New Mexico from Shiloh Oak Behavioral Health.',
 };
 
-// Street address left out until the correct one is confirmed: the site lists two.
 const LOCAL_BUSINESS = {
   '@context': 'https://schema.org',
   '@type': 'MedicalBusiness',
@@ -60,14 +59,18 @@ const LOCAL_BUSINESS = {
   telephone: '+1-210-338-9701',
   email: 'support@shilohoak.health',
   image: SHARE_IMAGE,
-  address: { '@type': 'PostalAddress', addressLocality: 'San Antonio', addressRegion: 'TX', postalCode: '78251', addressCountry: 'US' },
+  address: { '@type': 'PostalAddress', streetAddress: '3903 Wiseman Blvd #101B', addressLocality: 'San Antonio', addressRegion: 'TX', postalCode: '78251', addressCountry: 'US' },
   areaServed: [{ '@type': 'State', name: 'Texas' }, { '@type': 'State', name: 'New Mexico' }],
   founder: { '@type': 'Person', name: 'Chinwe A. Ojiyi' },
   sameAs: ['https://www.instagram.com/shilohoakbh', 'https://www.facebook.com/share/18PCb7h5bf/'],
 };
 
 function improveSeo(input, slug) {
-  let html = input;
+  // Parts of the WordPress site still listed the previous office. The business
+  // address must match everywhere for local search.
+  let html = input
+    .replace(/9258 Culebra Rd, Suite 110/g, '3903 Wiseman Blvd #101B')
+    .replace(/9258%20Culebra%20Rd%2C%20Suite%20110/g, '3903%20Wiseman%20Blvd%20%23101B');
 
   const description = DESCRIPTIONS[slug];
   if (description) {

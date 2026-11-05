@@ -165,8 +165,6 @@ function improveAccessibility(input, slug) {
   // Logos in the carousel are background images, so the list must also exist as text.
   html = html.replace(/(Our insurance partners:<\/h6>)/gi, `$1<span class="screen-reader-text"> ${INSURERS}</span>`);
 
-  html = html.replace(/name="g-recaptcha-hidden"/g, 'name="g-recaptcha-hidden" aria-hidden="true" tabindex="-1"');
-
   // Footer credit link: 4.45:1 contrast and distinguished by colour alone.
   html = html.replace(/style="color: #008000"/g, 'style="color: #006400;text-decoration:underline"');
 
@@ -224,8 +222,11 @@ function transform(input, slug) {
     .replace(/<link\b[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*/gi, '')
     .replace('</title>', '</title>\n<link rel="stylesheet" href="/fonts/fonts.css" />');
 
-  // hCaptcha is nearly 1 MB of script; public/site-forms.js loads it when the form is near.
-  html = html.replace(/<script id="wpforms-recaptcha-js" src="([^"]*)"><\/script>/, '<script id="wpforms-recaptcha-js" type="text/plain" data-lazy-src="$1"></script>');
+  // Bots are handled without a captcha; see lib/contact-mail.mjs.
+  html = html
+    .replace(/<div class="wpforms-recaptcha-container[^>]*>[\s\S]*?<input[^>]*g-recaptcha-hidden[^>]*>\s*(?:<div class="wpforms-recaptcha-[^>]*><\/div>\s*)?<\/div>/g, '')
+    .replace(/<script id="wpforms-recaptcha-js"[^>]*><\/script>\s*/g, '')
+    .replace(/<script id="wpforms-recaptcha-js-after">[\s\S]*?<\/script>\s*/g, '');
 
   // Protocol-relative URLs would fall back to http on a local preview.
   html = html.replace(/(["'])\/\/embed\.typeform\.com/g, '$1https://embed.typeform.com');

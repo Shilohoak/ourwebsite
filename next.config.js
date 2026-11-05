@@ -1,7 +1,6 @@
 /** @type {import('next').NextConfig} */
 const siteHtml = ['./site-html/**/*'];
 
-const hcaptcha = 'https://hcaptcha.com https://*.hcaptcha.com';
 const typeform = 'https://*.typeform.com';
 const google = 'https://*.googleapis.com https://*.gstatic.com https://*.google.com';
 const youtube = 'https://www.youtube.com https://www.youtube-nocookie.com';
@@ -9,13 +8,13 @@ const youtube = 'https://www.youtube.com https://www.youtube-nocookie.com';
 // 'unsafe-inline' is required: the mirrored Elementor pages depend on inline scripts and styles.
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' blob: ${hcaptcha} ${typeform} ${google} ${youtube}`,
-  `style-src 'self' 'unsafe-inline' ${hcaptcha} ${typeform} https://fonts.googleapis.com`,
+  `script-src 'self' 'unsafe-inline' blob: ${typeform} ${google} ${youtube}`,
+  `style-src 'self' 'unsafe-inline' ${typeform} https://fonts.googleapis.com`,
   `font-src 'self' data: https://fonts.gstatic.com ${typeform}`,
-  `img-src 'self' data: blob: https://res.cloudinary.com https://secure.gravatar.com https://s.w.org ${hcaptcha} ${typeform} ${google}`,
+  `img-src 'self' data: blob: https://res.cloudinary.com https://secure.gravatar.com https://s.w.org ${typeform} ${google}`,
   `media-src 'self' https://res.cloudinary.com`,
-  `connect-src 'self' ${hcaptcha} ${typeform} ${google}`,
-  `frame-src 'self' ${hcaptcha} ${typeform} ${google} ${youtube}`,
+  `connect-src 'self' ${typeform} ${google}`,
+  `frame-src 'self' ${typeform} ${google} ${youtube}`,
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

@@ -240,7 +240,7 @@ class="post-2537 page type-page status-publish ast-article-single" id="post-2537
 					document.head.appendChild( style );
 					document.currentScript?.remove();
 				} )();
-			</script></div><!-- .wpforms-field-container --><div class="wpforms-recaptcha-container wpforms-is-hcaptcha" ><div class="h-captcha" data-sitekey="88bc8728-7ece-4a4c-a2f2-4a3ef5b019f2"></div><input type="text" name="g-recaptcha-hidden" aria-hidden="true" tabindex="-1" class="wpforms-recaptcha-hidden" style="position:absolute!important;clip:rect(0,0,0,0)!important;height:1px!important;width:1px!important;border:0!important;overflow:hidden!important;padding:0!important;margin:0!important;" data-rule-hcaptcha="1"></div><div class="wpforms-submit-container" ><input type="hidden" name="wpforms[id]" value="2715"><input type="hidden" name="wpforms[time_token]" value="1793807872.ad3bfc6ea5760a5fd32e9ce8aba1e07b0edad29d1087b8fef148fb249bb2ce54"><input type="hidden" name="page_title" value="Free 15 Minutes Consultation"><input type="hidden" name="page_url" value="/free-consultation/"><input type="hidden" name="url_referer" value=""><input type="hidden" name="page_id" value="2537"><input type="hidden" name="wpforms[post_id]" value="2537"><button type="submit" name="wpforms[submit]" id="wpforms-submit-2715" class="wpforms-submit" data-alt-text="Sending..." data-submit-text="Send Message" aria-live="assertive" value="wpforms-submit">Send Message</button></div></form></div>  <!-- .wpforms-container --></div>
+			</script></div><!-- .wpforms-field-container --><div class="wpforms-submit-container" ><input type="hidden" name="wpforms[id]" value="2715"><input type="hidden" name="wpforms[time_token]" value="1793807872.ad3bfc6ea5760a5fd32e9ce8aba1e07b0edad29d1087b8fef148fb249bb2ce54"><input type="hidden" name="page_title" value="Free 15 Minutes Consultation"><input type="hidden" name="page_url" value="/free-consultation/"><input type="hidden" name="url_referer" value=""><input type="hidden" name="page_id" value="2537"><input type="hidden" name="wpforms[post_id]" value="2537"><button type="submit" name="wpforms[submit]" id="wpforms-submit-2715" class="wpforms-submit" data-alt-text="Sending..." data-submit-text="Send Message" aria-live="assertive" value="wpforms-submit">Send Message</button></div></form></div>  <!-- .wpforms-container --></div>
 						</div>
 					</div>
 				</div>
@@ -439,35 +439,6 @@ var wpforms_choicesjs_config = {"removeItemButton":"1","shouldSort":"","fuseOpti
 <script id="wpforms-punycode-js" src="/wp-content/plugins/wpforms-lite/assets/lib/punycode.min.js?ver=1.0.0"></script>
 <script id="wpforms-generic-utils-js" src="/wp-content/plugins/wpforms-lite/assets/js/share/utils.min.js?ver=2.0.3"></script>
 <script id="wpforms-js" src="/wp-content/plugins/wpforms-lite/assets/js/frontend/wpforms.min.js?ver=2.0.3"></script>
-<script id="wpforms-recaptcha-js" type="text/plain" data-lazy-src="https://hcaptcha.com/1/api.js?onload=wpformsRecaptchaLoad&#038;render=explicit&#038;recaptchacompat=off"></script>
-<script id="wpforms-recaptcha-js-after">
-var wpformsDispatchEvent = function (el, ev, custom) {
-				var e = document.createEvent(custom ? "CustomEvent" : "HTMLEvents");
-				custom ? e.initCustomEvent(ev, true, true, false) : e.initEvent(ev, true, true);
-				el.dispatchEvent(e);
-			};
-		var wpformsRecaptchaCallback = function (el) {
-				var hdn = el.parentNode.querySelector(".wpforms-recaptcha-hidden");
-				var err = el.parentNode.querySelector("#g-recaptcha-hidden-error");
-				hdn.value = "1";
-				wpformsDispatchEvent(hdn, "change", false);
-				hdn.classList.remove("wpforms-error");
-				err && hdn.parentNode.removeChild(err);
-			};
-		var wpformsRecaptchaLoad = function () {
-					Array.prototype.forEach.call(document.querySelectorAll(".h-captcha"), function (el) {
-						var captchaID = hcaptcha.render(el, {
-							callback: function () {
-								wpformsRecaptchaCallback(el);
-							}
-						});
-						el.setAttribute("data-recaptcha-id", captchaID);
-					});
-					wpformsDispatchEvent(document, "wpformsRecaptchaLoaded", true);
-				};
-			
-//# sourceURL=wpforms-recaptcha-js-after
-</script>
 <script id="wpforms-analytics-js" src="/wp-content/plugins/wpforms-lite/assets/js/frontend/analytics.min.js?ver=2.0.3"></script>
 <script id="wpforms-address-field-js" src="/wp-content/plugins/wpforms-lite/assets/js/frontend/fields/address.min.js?ver=2.0.3"></script>
 			<script>

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { handleContact, MAX_BODY_BYTES } from '../lib/contact-mail.mjs';
+import { createChallenge, handleContact, MAX_BODY_BYTES } from '../lib/contact-mail.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HTML = path.join(ROOT, 'site-html');
@@ -32,6 +32,11 @@ function send(res, status, type, body) {
 http.createServer((req, res) => {
   const { pathname } = new URL(req.url, 'http://x');
   const clean = decodeURIComponent(pathname);
+
+  if (clean.replace(/\/$/, '') === '/api/contact/challenge') {
+    const { status, body } = createChallenge();
+    return send(res, status, 'application/json', JSON.stringify(body));
+  }
 
   if (clean.replace(/\/$/, '') === '/api/contact' && req.method === 'POST') {
     let raw = '';

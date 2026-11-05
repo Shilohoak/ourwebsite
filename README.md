@@ -35,7 +35,9 @@ npx next dev -p 3100
 ## Contact form
 
 Copy `.env.example` to `.env.local` and fill it in, or set the same variables on your host. In production
-the form refuses to send without `SMTP_HOST` and `HCAPTCHA_SECRET`. Only the Contact page form is connected;
+the form refuses to send without `SMTP_HOST` and `SMTP_PASS`. Only the Contact page form is connected;
 the consultation and comment forms tell visitors they are not connected and give the phone number.
 
-Rate limiting is per server process, so it is weaker on serverless hosting. The captcha is the main defence.
+Bots are stopped without a captcha: a hidden trap field, a minimum fill-in time, a signed proof-of-work the
+browser solves silently, a same-origin check and a rate limit. See `lib/contact-mail.mjs`. The rate limit and
+replay check are per server process, so they are weaker on serverless hosting.

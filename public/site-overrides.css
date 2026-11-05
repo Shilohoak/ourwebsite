@@ -17,11 +17,6 @@
   justify-content: center;
 }
 
-/* Reserves the captcha's space, which now loads only when the form is close. */
-.h-captcha {
-  min-height: 78px;
-}
-
 /* ---- Accessibility ---- */
 
 .screen-reader-text:not(:focus) {

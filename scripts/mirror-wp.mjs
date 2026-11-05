@@ -57,7 +57,7 @@ const LOCAL_BUSINESS = {
   name: 'Shiloh Oak Behavioral Health PLLC',
   url: `${ORIGIN}/`,
   telephone: '+1-210-338-9701',
-  email: 'support@shilohoak.health',
+  email: 'info@shilohoak.health',
   image: SHARE_IMAGE,
   address: { '@type': 'PostalAddress', streetAddress: '3903 Wiseman Blvd #101B', addressLocality: 'San Antonio', addressRegion: 'TX', postalCode: '78251', addressCountry: 'US' },
   areaServed: [{ '@type': 'State', name: 'Texas' }, { '@type': 'State', name: 'New Mexico' }],
@@ -179,7 +179,7 @@ function removeDeadDomain(html) {
   const blank = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
   return html
     .replace(/https?:\/\/shilohoak\.org\/free-consult\/?/g, '/free-consultation/')
-    .replace(/support@shilohoak\.org/g, 'support@shilohoak.health')
+    .replace(/support@shilohoak\.(?:org|health)/g, 'info@shilohoak.health')
     .replace(/https?:(\\?\/){2}shilohoak\.org\\?\/wp-content\\?\/uploads\\?\/2025\\?\/08\\?\/ChatGPT-Image-Aug-9-2025-06_44_19-PM[^"'\s,&]*/g, '/wp-content/uploads/2025/08/consultation-photo.jpg')
     .replace(/https?:\/\/shilohoak\.org\/wp-content\/uploads\/2025\/08\/download-1png\.png/g, blank)
     .replace(/https?:\\\/\\\/shilohoak\.org\\\//g, '\\/')

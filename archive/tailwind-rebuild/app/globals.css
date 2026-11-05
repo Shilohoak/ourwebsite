@@ -1,0 +1,89 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Rufina:wght@400;700&family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-rufina: 'Rufina', Georgia, serif;
+  --font-montserrat: 'Montserrat', sans-serif;
+  --font-source-sans: 'Source Sans 3', sans-serif;
+  --brand-green: #3e5e49;
+  --brand-green-hover: #324c3b;
+  --brand-dark: #1b1f29;
+  --brand-slate: #434856;
+  --brand-cream: #f4eee7;
+  --brand-mint: #eafdf0;
+  --brand-peach: #ffbc7d;
+}
+
+body {
+  font-family: var(--font-source-sans);
+  color: #434856;
+  background-color: #f4eee7;
+  overflow-x: hidden;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-rufina);
+  color: #1b1f29;
+}
+
+h4, h5, h6, .font-heading {
+  font-family: var(--font-montserrat);
+}
+
+.btn-primary {
+  background-color: #3e5e49;
+  color: #ffffff;
+  font-family: var(--font-montserrat);
+  font-weight: 600;
+  padding: 12px 28px;
+  border-radius: 9999px;
+  transition: all 0.25s ease-in-out;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.btn-primary:hover {
+  background-color: #314b3a;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(62, 94, 73, 0.25);
+}
+
+.btn-outline {
+  border: 1px solid #3e5e49;
+  color: #3e5e49;
+  font-family: var(--font-montserrat);
+  font-weight: 600;
+  padding: 10px 24px;
+  border-radius: 9999px;
+  transition: all 0.25s ease-in-out;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  background-color: transparent;
+}
+
+.btn-outline:hover {
+  background-color: #3e5e49;
+  color: #ffffff;
+}
+
+.container-custom {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+@media (min-width: 768px) {
+  .container-custom {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+}

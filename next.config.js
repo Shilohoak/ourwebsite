@@ -1,0 +1,64 @@
+/** @type {import('next').NextConfig} */
+const siteHtml = ['./site-html/**/*'];
+
+const hcaptcha = 'https://hcaptcha.com https://*.hcaptcha.com';
+const typeform = 'https://*.typeform.com';
+const google = 'https://*.googleapis.com https://*.gstatic.com https://*.google.com';
+const youtube = 'https://www.youtube.com https://www.youtube-nocookie.com';
+
+// 'unsafe-inline' is required: the mirrored Elementor pages depend on inline scripts and styles.
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' blob: ${hcaptcha} ${typeform} ${google} ${youtube}`,
+  `style-src 'self' 'unsafe-inline' ${hcaptcha} ${typeform} https://fonts.googleapis.com`,
+  `font-src 'self' data: https://fonts.gstatic.com ${typeform}`,
+  `img-src 'self' data: blob: https://res.cloudinary.com https://secure.gravatar.com https://s.w.org ${hcaptcha} ${typeform} ${google}`,
+  `media-src 'self' https://res.cloudinary.com`,
+  `connect-src 'self' ${hcaptcha} ${typeform} ${google}`,
+  `frame-src 'self' ${hcaptcha} ${typeform} ${google} ${youtube}`,
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join('; ');
+
+const securityHeaders = [
+  { key: 'Content-Security-Policy', value: contentSecurityPolicy },
+  { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), payment=(), usb=()' },
+];
+
+const nextConfig = {
+  reactStrictMode: true,
+  poweredByHeader: false,
+  // Allows a build alongside a running `next dev`; two processes must not share .next.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
+  // The live site's URLs all end in a slash.
+  trailingSlash: true,
+  images: {
+    unoptimized: true,
+  },
+  outputFileTracingIncludes: {
+    '/[[...slug]]': siteHtml,
+    '/wp-json/bit-assist/v1/iframe': siteHtml,
+    '/wp-json/bit-assist/v1/bitAssistWidget': siteHtml,
+  },
+  async headers() {
+    return [{ source: '/:path*', headers: securityHeaders }];
+  },
+  async redirects() {
+    return [
+      {
+        source: '/free-consult',
+        destination: '/free-consultation/',
+        permanent: true,
+      },
+    ];
+  },
+};
+
+module.exports = nextConfig;

@@ -313,19 +313,19 @@ function writeSitemap() {
 
 // WordPress has no featured images set. Files live in public/blog.
 const FEATURED_IMAGES = {
-  2673: { src: '/blog/mental-health.webp', alt: 'Two women talking on a sofa at home, one holding a glass', position: 'center' },
-  2666: { src: '/blog/adhd.webp', alt: 'Three young adults sitting together on a green sofa, smiling and talking over their books', position: 'center' },
-  2651: { src: '/blog/psychiatric.webp', alt: 'Chinwe A. Ojiyi, founder of Shiloh Oak, smiling in a tan blazer with her arms crossed', position: 'top' },
+  2673: { src: '/blog/mental-health.webp', alt: 'Two women talking on a sofa at home, one holding a glass', position: 'center', excerpt: 'Finding the right mental health care provider can feel overwhelming, especially when you want someone who truly understands your unique needs.' },
+  2666: { src: '/blog/adhd.webp', alt: 'Three young adults sitting together on a green sofa, smiling and talking over their books', position: 'center', excerpt: 'ADHD is more than a buzzword. It is a lived experience that can affect focus, organization, emotional regulation, and daily functioning.' },
+  2651: { src: '/blog/psychiatric.webp', alt: 'Chinwe A. Ojiyi, founder of Shiloh Oak, smiling in a tan blazer with her arms crossed', position: 'top', excerpt: 'Searching for the right psychiatric care can feel overwhelming, especially when your wellness is at stake.' },
 };
 
 function addFeaturedImages(input) {
   let html = input;
-  for (const [id, { src, alt, position }] of Object.entries(FEATURED_IMAGES)) {
+  for (const [id, { src, alt, position, excerpt }] of Object.entries(FEATURED_IMAGES)) {
     const style = `object-position:${position}`;
     // Listing cards. The title beside the image names the same link, so the image stays silent.
     html = html.replace(
-      new RegExp(`(id="post-${id}"[\\s\\S]*?<div class="ast-blog-featured-section post-thumb ast-blog-single-element">)(</div>)`),
-      `$1<img class="site-post-card-image" src="${src}" alt="" width="900" height="600" loading="lazy" decoding="async" style="${style}" />$2`,
+      new RegExp(`(id="post-${id}"[\\s\\S]*?<div class="ast-blog-featured-section post-thumb ast-blog-single-element">)(</div>[\\s\\S]*?</h2>)`),
+      `$1<img class="site-post-card-image" src="${src}" alt="" width="900" height="600" loading="lazy" decoding="async" style="${style}" />$2<p class="site-post-excerpt">${excerpt}</p>`,
     );
     // The post itself, not the related-posts cards it also lists.
     if (new RegExp(`class="post-${id} [^"]*ast-article-single"`).test(html)) {

@@ -1,17 +1,22 @@
-// Mirrors https://shilohoak.health into this project so the site's real markup,
-// CSS, JS, fonts and images are served locally.
-//   Run: node scripts/mirror-wp.mjs   (re-run whenever the WordPress site changes)
-// Output: public/wp-content, public/wp-includes  (assets, original paths kept)
-//         site-html/*.html                       (one document per page)
+// Builds site-html/ from wp-source/, the saved original WordPress pages, and
+// applies every SEO, accessibility and security fix.
+//   Run: node scripts/mirror-wp.mjs
+// Works offline. shilohoak.health now serves this site, so it must never be
+// used as a source again: the script would be copying its own output.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'https://shilohoak.health';
-const OUT_HTML = path.join(ROOT, 'site-html');
+const FINAL_HTML = path.join(ROOT, 'site-html');
+const OUT_HTML_TMP = path.join(ROOT, 'site-html.tmp');
+let OUT_HTML = FINAL_HTML;
 const OUT_PUBLIC = path.join(ROOT, 'public');
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36';
+const SOURCE = path.join(ROOT, 'wp-source');
+// The address Vercel serves the site from. shilohoak.health redirects to it.
+const SITE_URL = 'https://www.shilohoak.health';
 
 const PAGES = [
   '', 'about-us', 'contact-us', 'terms-and-conditions', 'privacy-policy', 'live-online-sessions',
@@ -22,59 +27,9 @@ const PAGES = [
   'category/mental-health', 'author/mastershiloaskweb',
 ];
 
-// Assets that are only requested at runtime, found by recording live page loads.
-const runtimeList = path.join(ROOT, 'scripts/runtime-assets.txt');
-const EXTRA_ASSETS = fs.existsSync(runtimeList)
-  ? fs.readFileSync(runtimeList, 'utf8').split(/\r?\n/).filter(Boolean)
-  : [];
-
 const pageFile = (slug) => path.join(OUT_HTML, (slug || 'index').replace(/\//g, '__') + '.html');
 
-async function get(url, opts = {}) {
-  for (let i = 0; i < 4; i++) {
-    try {
-      const r = await fetch(url, { redirect: 'follow', ...opts, headers: { 'user-agent': UA, ...opts.headers } });
-      if (r.status >= 500) throw new Error('status ' + r.status);
-      return r;
-    } catch (e) {
-      if (i === 3) throw e;
-      await new Promise((res) => setTimeout(res, 800 * (i + 1)));
-    }
-  }
-}
-
 const decodeEntities = (s) => s.replace(/&#0?38;|&amp;/g, '&');
-
-const seen = new Set();
-const failed = [];
-async function fetchAsset(rawUrl) {
-  const url = decodeEntities(rawUrl).split('#')[0];
-  const key = url.split('?')[0];
-  if (seen.has(key) || !path.extname(new URL(key).pathname)) return; // bare folder URLs are config, not files
-  seen.add(key);
-  const dest = path.join(OUT_PUBLIC, decodeURIComponent(new URL(url).pathname));
-  const r = await get(url).catch((e) => ({ ok: false, status: e.message }));
-  if (!r.ok) { failed.push(`${r.status} ${url}`); return; }
-  fs.mkdirSync(path.dirname(dest), { recursive: true });
-  if (!/\.css$/i.test(key)) {
-    fs.writeFileSync(dest, Buffer.from(await r.arrayBuffer()));
-    return;
-  }
-  const css = await r.text();
-  const refs = [];
-  for (const m of css.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)) {
-    if (!/^(data:|#)/.test(m[1])) refs.push(new URL(m[1], url).href);
-  }
-  for (const m of css.matchAll(/@import\s+['"]([^'"]+)['"]/g)) refs.push(new URL(m[1], url).href);
-  fs.writeFileSync(dest, css.replaceAll(ORIGIN + '/', '/'));
-  for (const ref of refs) if (ref.startsWith(ORIGIN)) await fetchAsset(ref);
-}
-
-function findAssets(html) {
-  const flat = html.replace(/\\\//g, '/').replace(/&quot;|&#0?34;/g, '"');
-  const urls = flat.match(/https?:\/\/shilohoak\.health\/(?:wp-content|wp-includes)\/[^\s"'()<>\\,]+/g) || [];
-  return [...new Set(urls.map((u) => (u.includes('?') ? u : u.split('&')[0])))]; // drop trailing HTML entities
-}
 
 // Descriptions for images that have none, or a meaningless one. Matched by filename.
 const IMAGE_ALT = {
@@ -86,14 +41,72 @@ const IMAGE_ALT = {
 
 const INSURERS = 'Aetna, UnitedHealthcare, Cigna, Quest Behavioral Health, Optum Health, and BlueCross BlueShield of Texas.';
 
+const SHARE_IMAGE = `${ORIGIN}/wp-content/uploads/2025/08/consultation-photo.jpg`;
+
+// Pages whose WordPress description is missing, too long or has a typo.
+const DESCRIPTIONS = {
+  '': 'Licensed psychiatric nurse practitioner offering personalized mental health care for individuals and families in Texas and New Mexico. Call (210) 338-9701.',
+  'our-blog': 'Mental health guides and provider reviews for Texas and New Mexico from Shiloh Oak Behavioral Health.',
+  'category/mental-health': 'Articles on mental health care, ADHD treatment and psychiatric support in Texas and New Mexico from Shiloh Oak Behavioral Health.',
+};
+
+// Street address left out until the correct one is confirmed: the site lists two.
+const LOCAL_BUSINESS = {
+  '@context': 'https://schema.org',
+  '@type': 'MedicalBusiness',
+  '@id': `${ORIGIN}/#clinic`,
+  name: 'Shiloh Oak Behavioral Health PLLC',
+  url: `${ORIGIN}/`,
+  telephone: '+1-210-338-9701',
+  email: 'support@shilohoak.health',
+  image: SHARE_IMAGE,
+  address: { '@type': 'PostalAddress', addressLocality: 'San Antonio', addressRegion: 'TX', postalCode: '78251', addressCountry: 'US' },
+  areaServed: [{ '@type': 'State', name: 'Texas' }, { '@type': 'State', name: 'New Mexico' }],
+  founder: { '@type': 'Person', name: 'Chinwe A. Ojiyi' },
+  sameAs: ['https://www.instagram.com/shilohoakbh', 'https://www.facebook.com/share/18PCb7h5bf/'],
+};
+
+function improveSeo(input, slug) {
+  let html = input;
+
+  const description = DESCRIPTIONS[slug];
+  if (description) {
+    const tag = `<meta name="description" content="${description}" />`;
+    html = /<meta name="description"[^>]*>/i.test(html)
+      ? html.replace(/<meta name="description"[^>]*>/i, tag)
+      : html.replace('</title>', `</title>\n${tag}`);
+    html = html.replace(/(<meta (?:property="og:description"|name="twitter:description") content=")[^"]*/g, `$1${description}`);
+  }
+
+  // Link previews on social media and messaging apps need an image.
+  if (/rel="canonical"/.test(html) && !/property="og:image"/.test(html)) {
+    html = html.replace('</head>', `<meta property="og:image" content="${SHARE_IMAGE}" />\n<meta name="twitter:image" content="${SHARE_IMAGE}" />\n</head>`);
+  }
+
+  // There is no site search here, so do not advertise one to Google.
+  html = html.replace(/,"potentialAction":\{"@type":"SearchAction"[^}]*\}/g, '');
+
+  if (slug === '') {
+    html = html.replace('</head>', `<script type="application/ld+json">${JSON.stringify(LOCAL_BUSINESS)}</script>\n</head>`);
+  }
+
+  // Canonical tags, schema and social tags must name the address that actually
+  // serves the page, not one that redirects to it.
+  return html
+    .replace(/https:\/\/shilohoak\.health/g, SITE_URL)
+    .replace(/https:\\\/\\\/shilohoak\.health/g, SITE_URL.replace(/\//g, '\\/'));
+}
+
 // Rewrites markup outside <script> blocks only.
 const outsideScripts = (html, fn) => html
   .split(/(<script\b[\s\S]*?<\/script>)/i)
   .map((part, i) => (i % 2 ? part : fn(part)))
   .join('');
 
-function fixHeadings(html) {
-  const hasH1 = /<h1\b/i.test(html);
+function fixHeadings(input) {
+  // Search engines read the tag itself, so a page's title must be a real h1.
+  const html = /<h1\b/i.test(input) ? input : input.replace(/<h2\b([^>]*)>([\s\S]*?)<\/h2>/i, '<h1$1>$2</h1>');
+  const hasH1 = true;
   let lastActual = 0;
   let lastLevel = 0;
   return outsideScripts(html, (part) => part.replace(/<h([1-6])\b([^>]*)>([^<]*)/gi, (tag, n, attrs, text) => {
@@ -198,61 +211,169 @@ function transform(input, slug) {
   // Deliberate differences from the live site; must load after all mirrored CSS.
   html = html.replace('</head>', '<link rel="stylesheet" href="/site-overrides.css" />\n</head>');
 
+  // Fonts are self-hosted (see selfHostFonts), which saves connections to two more servers.
+  html = html
+    .replace(/<link\b[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*/gi, '')
+    .replace('</title>', '</title>\n<link rel="stylesheet" href="/fonts/fonts.css" />');
+
+  // hCaptcha is nearly 1 MB of script; public/site-forms.js loads it when the form is near.
+  html = html.replace(/<script id="wpforms-recaptcha-js" src="([^"]*)"><\/script>/, '<script id="wpforms-recaptcha-js" type="text/plain" data-lazy-src="$1"></script>');
+
   // Protocol-relative URLs would fall back to http on a local preview.
   html = html.replace(/(["'])\/\/embed\.typeform\.com/g, '$1https://embed.typeform.com');
 
   // Form backends live in WordPress; see public/site-forms.js.
   html = html.replace('</body>', '<script src="/site-forms.js" defer></script>\n<script src="/site-a11y.js" defer></script>\n</body>');
 
-  return removeDeadDomain(html.replace(/@@HELD(\d+)@@/g, (_, i) => held[+i]));
+  return improveSeo(removeDeadDomain(html.replace(/@@HELD(\d+)@@/g, (_, i) => held[+i])), slug);
+}
+
+// Download the fonts the site uses. Roboto is requested by Elementor but never used.
+async function selfHostFonts(urls) {
+  const dir = path.join(OUT_PUBLIC, 'fonts');
+  if (fs.existsSync(path.join(dir, 'fonts.css'))) return;
+  fs.mkdirSync(dir, { recursive: true });
+  const get = (url) => fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36' } });
+  const faces = new Set();
+  for (const url of urls) {
+    const css = await (await get(url)).text();
+    for (const m of css.matchAll(/\/\*\s*([\w-]+)\s*\*\/\s*(@font-face\s*\{[^}]*\})/g)) {
+      if (m[1] === 'latin' || m[1] === 'latin-ext') faces.add(m[2]);
+    }
+  }
+  const out = [];
+  for (const face of faces) {
+    const src = face.match(/url\((https:[^)]+)\)/)[1];
+    const name = path.basename(new URL(src).pathname);
+    if (!fs.existsSync(path.join(dir, name))) {
+      fs.writeFileSync(path.join(dir, name), Buffer.from(await (await get(src)).arrayBuffer()));
+    }
+    const local = face.replace(src, `/fonts/${name}`);
+    out.push(/font-display/.test(local) ? local : local.replace('{', '{\n  font-display: swap;'));
+  }
+  fs.writeFileSync(path.join(dir, 'fonts.css'), out.join('\n') + '\n');
+  console.log('fonts', out.length, 'faces');
+}
+
+const SMALL_LOGOS = /image-11|Frame-13-5|images-LOGO|optum-health|blue_cross/;
+
+// Convert uploads to WebP and point the pages and stylesheets at the new files.
+// Originals stay, because schema and social tags refer to them by absolute URL.
+async function optimizeImages() {
+  const uploads = path.join(OUT_PUBLIC, 'wp-content/uploads');
+  const files = fs.readdirSync(uploads, { recursive: true }).map((f) => path.join(uploads, f));
+  let before = 0;
+  let after = 0;
+  for (const file of files) {
+    const large = fs.statSync(file).size > 200 * 1024;
+    if (!/\.(jpe?g|png)$/i.test(file) && !(large && /\.svg$/i.test(file))) continue;
+    const out = file.replace(/\.\w+$/, '.webp');
+    await sharp(file, { unlimited: true, limitInputPixels: false })
+      .resize({ width: SMALL_LOGOS.test(file) ? 500 : 1920, withoutEnlargement: true })
+      .webp({ quality: 78 })
+      .toFile(out);
+    if (fs.statSync(out).size >= fs.statSync(file).size) { fs.rmSync(out); continue; }
+    before += fs.statSync(file).size;
+    after += fs.statSync(out).size;
+  }
+  console.log(`images ${Math.round(before / 1024)}KB -> ${Math.round(after / 1024)}KB`);
+
+  const ref = /(?<![\w.])((?:\\?\/)wp-content\\?\/uploads\\?\/[^"'\s,()&<>]+?)\.(?:jpe?g|png|svg)(?!\w)/gi;
+  const useWebp = (text) => text.replace(ref, (match, stem) => (
+    fs.existsSync(path.join(OUT_PUBLIC, stem.replace(/\\/g, '') + '.webp')) ? `${stem}.webp` : match
+  ));
+  const css = fs.readdirSync(path.join(uploads, 'elementor/css')).map((f) => path.join(uploads, 'elementor/css', f));
+  const html = fs.readdirSync(OUT_HTML).filter((f) => f.endsWith('.html')).map((f) => path.join(OUT_HTML, f));
+  for (const file of [...css, ...html]) fs.writeFileSync(file, useWebp(fs.readFileSync(file, 'utf8')));
+}
+
+// The hero is a CSS background, which the browser finds late unless told about it.
+function preloadHero() {
+  const css = fs.readFileSync(path.join(OUT_PUBLIC, 'wp-content/uploads/elementor/css/post-1070.css'), 'utf8');
+  const hero = css.match(/https:\/\/res\.cloudinary\.com[^)"']*medium-shot[^)"']*/)?.[0];
+  if (!hero) return;
+  const file = pageFile('');
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('</title>', `</title>\n<link rel="preconnect" href="https://res.cloudinary.com" crossorigin />\n<link rel="preload" as="image" href="${hero}" fetchpriority="high" />`));
+}
+
+// Built from the page list, so it never depends on WordPress answering.
+function writeSitemap() {
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = PAGES
+    .filter((slug) => !slug.startsWith('author/')) // noindex
+    .map((slug) => `  <url>\n    <loc>${SITE_URL}/${slug}${slug ? '/' : ''}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`);
+  fs.writeFileSync(path.join(OUT_PUBLIC, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
+  console.log('sitemap', urls.length, 'urls');
+}
+
+// WordPress has no featured images set. Files live in public/blog.
+const FEATURED_IMAGES = {
+  2673: { src: '/blog/mental-health.webp', alt: 'Two women talking on a sofa at home, one holding a glass', position: 'center' },
+  2666: { src: '/blog/adhd.webp', alt: 'Three young adults sitting together on a green sofa, smiling and talking over their books', position: 'center' },
+  2651: { src: '/blog/psychiatric.webp', alt: 'Chinwe A. Ojiyi, founder of Shiloh Oak, smiling in a tan blazer with her arms crossed', position: 'top' },
+};
+
+function addFeaturedImages(input) {
+  let html = input;
+  for (const [id, { src, alt, position }] of Object.entries(FEATURED_IMAGES)) {
+    const style = `object-position:${position}`;
+    // Listing cards. The title beside the image names the same link, so the image stays silent.
+    html = html.replace(
+      new RegExp(`(id="post-${id}"[\\s\\S]*?<div class="ast-blog-featured-section post-thumb ast-blog-single-element">)(</div>)`),
+      `$1<img class="site-post-card-image" src="${src}" alt="" width="900" height="600" loading="lazy" decoding="async" style="${style}" />$2`,
+    );
+    // The post itself, not the related-posts cards it also lists.
+    if (new RegExp(`class="post-${id} [^"]*ast-article-single"`).test(html)) {
+      html = html.replace(
+        /(<header class="entry-header ast-no-thumbnail">[\s\S]*?<\/header>)/,
+        `$1<img class="site-post-hero" src="${src}" alt="${alt}" width="900" height="600" fetchpriority="high" style="${style}" />`,
+      );
+    }
+  }
+  return html;
+}
+
+// Steps that work on the finished pages and need no network.
+function finalizePages() {
+  for (const file of fs.readdirSync(OUT_HTML).filter((f) => f.endsWith('.html'))) {
+    const target = path.join(OUT_HTML, file);
+    const html = fs.readFileSync(target, 'utf8');
+    if (!/site-post-(hero|card-image)/.test(html)) fs.writeFileSync(target, addFeaturedImages(html));
+  }
+  writeSitemap();
 }
 
 async function main() {
-  fs.rmSync(OUT_HTML, { recursive: true, force: true });
-  fs.mkdirSync(OUT_HTML, { recursive: true });
-  const assets = new Set(EXTRA_ASSETS);
+  if (!fs.existsSync(SOURCE)) throw new Error('wp-source/ is missing');
 
+  // Keep the previous pages until the new build has completely succeeded.
+  fs.rmSync(OUT_HTML_TMP, { recursive: true, force: true });
+  fs.mkdirSync(OUT_HTML_TMP, { recursive: true });
+  OUT_HTML = OUT_HTML_TMP;
+
+  const fontUrls = new Set();
   for (const slug of PAGES) {
-    const r = await get(`${ORIGIN}/${slug}${slug ? '/' : ''}`);
-    if (!r.ok) throw new Error(`${slug}: ${r.status}`);
-    const html = await r.text();
-    findAssets(html).forEach((a) => assets.add(a));
+    const html = fs.readFileSync(path.join(SOURCE, path.basename(pageFile(slug))), 'utf8');
+    for (const m of html.matchAll(/href=['"](https:\/\/fonts\.googleapis\.com\/css[^'"]+)['"]/g)) {
+      if (!/family=Roboto/.test(m[1])) fontUrls.add(decodeEntities(m[1]));
+    }
     fs.writeFileSync(pageFile(slug), transform(html, slug));
-    console.log('page', slug || '/', html.length);
+  }
+  fs.writeFileSync(path.join(OUT_HTML, '_404.html'), transform(fs.readFileSync(path.join(SOURCE, '_404.html'), 'utf8')));
+
+  // Floating contact widget: saved copies of what the WordPress plugin served.
+  for (const name of ['_bit-assist-iframe.html', '_bit-assist-widget.json']) {
+    fs.copyFileSync(path.join(FINAL_HTML, name), path.join(OUT_HTML, name));
   }
 
-  const nfHtml = await (await get(`${ORIGIN}/this-page-does-not-exist/`)).text();
-  findAssets(nfHtml).forEach((a) => assets.add(a));
-  fs.writeFileSync(path.join(OUT_HTML, '_404.html'), transform(nfHtml));
+  await selfHostFonts(fontUrls);
+  await optimizeImages();
+  preloadHero();
+  finalizePages();
 
-  // Floating contact widget: its iframe document and its configuration.
-  const domain = 's-protocol-bit-assist-shilohoak.health';
-  const frame = await (await get(`${ORIGIN}/wp-json/bit-assist/v1/iframe?clientDomain=${domain}`)).text();
-  findAssets(frame).forEach((a) => assets.add(a));
-  fs.writeFileSync(path.join(OUT_HTML, '_bit-assist-iframe.html'), frame
-    .replaceAll(ORIGIN + '/', '/')
-    .replace('lang="en_US"', 'lang="en-US"')
-    .replace('<title>Bit Assist Widget</title>', '<title>Contact options</title>')
-    .replace('<button id="widgetBubble">', '<button id="widgetBubble" aria-label="Contact options">')
-    .replace('alt="Widget Icon"', 'alt=""'));
-  const widget = await (await get(`${ORIGIN}/wp-json/bit-assist/v1/bitAssistWidget`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ domain: ORIGIN }),
-  })).text();
-  findAssets(widget).forEach((a) => assets.add(a));
-  fs.writeFileSync(
-    path.join(OUT_HTML, '_bit-assist-widget.json'),
-    widget.replace(/https?:\\\/\\\/shilohoak\.health\\\//g, '\\/'),
-  );
-
-  const list = [...assets];
-  let i = 0;
-  await Promise.all(Array.from({ length: 8 }, async () => {
-    while (i < list.length) await fetchAsset(list[i++]);
-  }));
-  console.log('assets', seen.size, 'failed', failed.length);
-  failed.forEach((f) => console.log('  FAILED', f));
+  fs.rmSync(FINAL_HTML, { recursive: true, force: true });
+  fs.renameSync(OUT_HTML_TMP, FINAL_HTML);
+  console.log('built', PAGES.length, 'pages');
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

@@ -8,6 +8,37 @@
   var CAPTCHA_FAILED = 'Please complete the "I am human" check and try again. If you cannot complete it, call ' + PHONE + '.';
   var THANKS = 'Thanks for contacting us! We will be in touch with you shortly.';
 
+  // Load hCaptcha only when a form is close to the screen or being used.
+  var captchaScript = document.querySelector('script[data-lazy-src]');
+  if (captchaScript) {
+    var loadCaptcha = function () {
+      if (!captchaScript) return;
+      var script = document.createElement('script');
+      script.src = captchaScript.getAttribute('data-lazy-src');
+      script.async = true;
+      captchaScript = null;
+      document.head.appendChild(script);
+    };
+    var captchaIsNear = function () {
+      var boxes = document.querySelectorAll('.h-captcha');
+      for (var i = 0; i < boxes.length; i++) {
+        // The home page form is hidden in Elementor, so it needs no captcha.
+        if (boxes[i].offsetParent !== null && boxes[i].getBoundingClientRect().top < window.innerHeight + 600) return true;
+      }
+      return false;
+    };
+    var check = function () {
+      if (!captchaIsNear()) return;
+      window.removeEventListener('scroll', check);
+      loadCaptcha();
+    };
+    window.addEventListener('scroll', check, { passive: true });
+    check();
+    document.addEventListener('focusin', function (event) {
+      if (event.target.closest && event.target.closest('.wpforms-form')) loadCaptcha();
+    });
+  }
+
   function showNotice(form, text) {
     var notice = form.querySelector('.site-form-notice');
     if (!notice) {

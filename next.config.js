@@ -32,6 +32,8 @@ const securityHeaders = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), payment=(), usb=()' },
 ];
 
+const longCache = [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }];
+
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -48,7 +50,12 @@ const nextConfig = {
     '/wp-json/bit-assist/v1/bitAssistWidget': siteHtml,
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      { source: '/wp-content/:path*', headers: longCache },
+      { source: '/wp-includes/:path*', headers: longCache },
+      { source: '/fonts/:path*', headers: longCache },
+    ];
   },
   async redirects() {
     return [
@@ -57,6 +64,12 @@ const nextConfig = {
         destination: '/free-consultation/',
         permanent: true,
       },
+      // Rank Math's sitemap URLs, which Google Search Console may still hold.
+      ...['sitemap_index', 'page-sitemap', 'post-sitemap', 'category-sitemap', 'wp-sitemap'].map((name) => ({
+        source: `/${name}.xml`,
+        destination: '/sitemap.xml',
+        permanent: true,
+      })),
     ];
   },
 };

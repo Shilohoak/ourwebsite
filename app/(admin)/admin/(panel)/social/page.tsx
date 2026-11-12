@@ -19,7 +19,7 @@ export default async function SocialPage() {
 
   return (
     <>
-      <PageHeader title="Social media" description={<span className="inline-flex items-center gap-2">Social media management <Badge tone="amber">Coming soon</Badge></span>} />
+      <PageHeader title="Social media" description="Social media management" />
 
       <Panel className="p-6 sm:p-10">
         <div className="mx-auto max-w-2xl text-center">

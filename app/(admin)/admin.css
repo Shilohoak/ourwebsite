@@ -15,6 +15,33 @@
   --series-1: #1a8a5a;
   --series-2: #4f6bed;
   --danger: #c2271b;
+
+  /* Tokens for components/ui/editor (shadcn style): RGB channels for Tailwind, plus the
+     --color-* / --radius names its typeset.css reads. */
+  --ui-background: 255 255 255;
+  --ui-foreground: 10 10 10;
+  --ui-muted: 244 244 245;
+  --ui-muted-foreground: 113 113 122;
+  --ui-popover: 255 255 255;
+  --ui-popover-foreground: 10 10 10;
+  --ui-accent: 244 244 245;
+  --ui-accent-foreground: 10 10 10;
+  --ui-primary: 10 10 10;
+  --ui-primary-foreground: 255 255 255;
+  --ui-border: 228 228 231;
+  --ui-input: 228 228 231;
+  --ui-ring: 26 138 90;
+  --ui-destructive: 194 39 27;
+  --color-foreground: rgb(10 10 10);
+  --color-muted: rgb(244 244 245);
+  --color-muted-foreground: rgb(113 113 122);
+  --color-accent: rgb(244 244 245);
+  --color-border: rgb(228 228 231);
+  --color-primary: rgb(10 10 10);
+  --color-ring: rgb(26 138 90);
+  --radius: 0.5rem;
+  --font-heading: inherit;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 html,
@@ -61,4 +88,10 @@ body {
 .post-preview img {
   max-width: 100%;
   height: auto;
+}
+
+/* Grid items default to min-width:auto, so a wide table or long word inside one stretches the
+   whole column past the screen on phones. Let them shrink; tables scroll inside their own box. */
+main .grid > * {
+  min-width: 0;
 }

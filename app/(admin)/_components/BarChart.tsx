@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type Point = { date: string; value: number };
 
@@ -16,7 +16,16 @@ const shortDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateStrin
 // One measure over time. A single series, so the chart title names it and no legend is needed.
 export function BarChart({ title, data, color = 'var(--series-1)', unit }: { title: string; data: Point[]; color?: string; unit: string }) {
   const [hover, setHover] = useState<number | null>(null);
-  const W = 720;
+  // Draw at the container's real width so axis text stays legible on phones.
+  const box = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(720);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => setW(Math.max(260, Math.round(entry.contentRect.width))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const H = 200;
   const pad = { top: 10, right: 8, bottom: 26, left: 40 };
   const innerW = W - pad.left - pad.right;
@@ -46,6 +55,7 @@ export function BarChart({ title, data, color = 'var(--series-1)', unit }: { tit
           )}
         </span>
       </figcaption>
+      <div ref={box}>
       <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={`${title}: ${total} ${unit} over ${data.length} days`} onMouseLeave={() => setHover(null)}>
         {ticks.map((t) => (
           <g key={t}>
@@ -89,6 +99,7 @@ export function BarChart({ title, data, color = 'var(--series-1)', unit }: { tit
           </text>
         ))}
       </svg>
+      </div>
     </figure>
   );
 }

@@ -1,9 +1,8 @@
-import { Download, FileText, Trash2 } from 'lucide-react';
+import { Download, FileText } from 'lucide-react';
 import { requireAdmin } from '../../../../../lib/admin-auth';
 import { FAVICONS, FONTS, LOGO_URL, SOCIAL_NETWORKS, getColors, getSocial, listAssets, storageConfigured } from '../../../../../lib/brand';
 import { Badge, Notice, PageHeader, Panel, SectionTitle, fmt } from '../../../_components/ui';
-import { deleteAsset } from './actions';
-import { ColorsForm, CopyButton, SocialForm, UploadForm } from './AssetForms';
+import { CopyButton, SocialForm, UploadForm } from './AssetForms';
 
 export const metadata = { title: 'Assets' };
 
@@ -54,10 +53,21 @@ export default async function AssetsPage() {
 
       <SectionTitle>Brand colors</SectionTitle>
       <Panel className="p-5 sm:p-6">
-        <ColorsForm initial={colors} />
-        <p className="mt-4 text-xs text-[var(--ink-3)]">
-          This is the reference palette for the team. The live site&apos;s theme colors are set in its stylesheets, so changing a value here does not restyle the site.
-        </p>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {colors.map((c) => (
+            <li key={c.hex + c.name} className="flex items-center gap-4 rounded-md border border-[var(--line)] p-3">
+              <span className="h-16 w-16 shrink-0 rounded-md border border-black/10" style={{ background: c.hex }} aria-hidden />
+              <div className="min-w-0 flex-1">
+                <div className="font-medium">{c.name}</div>
+                <div className="flex items-center gap-1">
+                  <code className="tabular text-xs text-[var(--ink-2)]">{c.hex}</code>
+                  <CopyButton value={c.hex} label="Copy" />
+                </div>
+                {c.usage && <div className="truncate text-xs text-[var(--ink-3)]">{c.usage}</div>}
+              </div>
+            </li>
+          ))}
+        </ul>
       </Panel>
 
       {/* The site's own self-hosted font faces, so the samples render in the real fonts. */}
@@ -119,12 +129,6 @@ export default async function AssetsPage() {
                         <a href={`/admin/asset-file/${a.id}/?download=1`} title="Download" className="rounded p-1.5 text-[var(--ink-2)] hover:bg-zinc-100">
                           <Download size={15} aria-label={`Download ${a.name}`} />
                         </a>
-                        <form action={deleteAsset}>
-                          <input type="hidden" name="id" value={a.id} />
-                          <button title="Delete" className="rounded p-1.5 text-[var(--ink-2)] hover:bg-red-50 hover:text-[var(--danger)]">
-                            <Trash2 size={15} aria-label={`Delete ${a.name}`} />
-                          </button>
-                        </form>
                       </span>
                     </div>
                   </div>

@@ -44,29 +44,33 @@ for (const [name, url] of pages) {
   await page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage: true });
 }
 
-// Upload a file to the asset library (Neon Object Storage), load it back, then delete it.
-await page.goto(`${BASE}/admin/assets/`, { waitUntil: 'networkidle2' });
-const before = await page.$$eval('img[src^="/admin/asset-file/"]', (els) => els.length);
-const input = await page.$('input[type="file"]');
-await input.uploadFile('public/favicon-96x96.png');
-await page.click('form:has(input[type="file"]) button');
-await page.waitForFunction((n) => document.querySelectorAll('img[src^="/admin/asset-file/"]').length > n, { timeout: 30000 }, before);
-const src = await page.$eval('img[src^="/admin/asset-file/"]', (el) => el.getAttribute('src'));
-const fileRes = await page.evaluate(async (u) => {
-  const r = await fetch(u);
-  return `${r.status} ${r.headers.get('content-type')} ${(await r.arrayBuffer()).byteLength} bytes`;
-}, src);
-console.log('uploaded asset served:', fileRes);
-await page.click(`button[title="Delete"]`);
-await page.waitForFunction((n) => document.querySelectorAll('img[src^="/admin/asset-file/"]').length === n, { timeout: 30000 }, before);
-console.log('asset deleted, library back to', before);
+// Every admin page at phone, tablet, laptop and desktop widths: no horizontal page scroll.
+for (const [w, h] of [[360, 780], [390, 844], [768, 1024], [1024, 768], [1440, 1000]]) {
+  await page.setViewport({ width: w, height: h });
+  const bad = [];
+  for (const [, url] of pages) {
+    await page.goto(BASE + url, { waitUntil: 'networkidle2', timeout: 60000 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    if (overflow > 0) bad.push(`${url} (+${overflow}px)`);
+  }
+  console.log(`${w}px: ${bad.length ? 'overflow on ' + bad.join(', ') : 'no horizontal overflow'}`);
+}
 
-// Phone width: no horizontal page scroll.
+// Phone: the menu button opens the drawer, and a nav link closes it after navigating.
 await page.setViewport({ width: 390, height: 844 });
-await page.goto(`${BASE}/admin/pages/`, { waitUntil: 'networkidle2' });
-const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-console.log('mobile horizontal overflow px:', overflow);
-await page.screenshot({ path: path.join(OUT, '9-mobile-pages.png') });
+await page.goto(`${BASE}/admin/`, { waitUntil: 'networkidle2' });
+const navX = () => page.$eval('#admin-nav', (el) => Math.round(el.getBoundingClientRect().left));
+const closedX = await navX();
+await page.click('button[aria-controls="admin-nav"]');
+await new Promise((r) => setTimeout(r, 350));
+const openX = await navX();
+await page.screenshot({ path: path.join(OUT, '12-mobile-drawer.png') });
+await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle2' }), page.click('#admin-nav a[href="/admin/posts/"]')]);
+await new Promise((r) => setTimeout(r, 350));
+console.log(`mobile drawer: closed at ${closedX}px, opened at ${openX}px, after navigating at ${await navX()}px`);
+await page.screenshot({ path: path.join(OUT, '13-mobile-posts.png') });
+await page.goto(`${BASE}/admin/`, { waitUntil: 'networkidle2' });
+await page.screenshot({ path: path.join(OUT, '14-mobile-overview.png'), fullPage: true });
 
 console.log(errors.length ? `console errors:\n${errors.join('\n')}` : 'no console errors');
 await browser.close();

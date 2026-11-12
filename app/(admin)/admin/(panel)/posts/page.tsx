@@ -15,11 +15,12 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
   const [posts, stats] = await Promise.all([listPosts(), pageStats(30)]);
   const views = new Map(stats.map((s) => [s.path, s.views]));
 
-  const rows = posts.map((p) => ({
+  const rows = posts.map((p, i) => ({
     key: p.slug,
-    text: `${p.title} ${p.slug} ${p.status}`,
+    text: `${i + 1} ${p.title} ${p.slug} ${p.status}`,
     cells: (
       <>
+        <td className={`${td} tabular w-12 pr-0 text-sm text-[var(--ink-3)]`}>{i + 1}</td>
         <td className={`${td} max-w-[420px]`}>
           <Link href={`/admin/posts/${p.slug}/`} className="block truncate font-medium hover:underline">
             {p.title}
@@ -66,7 +67,7 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
       <FilterTable
         placeholder="Search posts…"
         rows={rows}
-        head={['Title', 'Status', 'Published', 'Updated', <span key="v" className="block text-right">Views (30d)</span>, '']}
+        head={['#', 'Title', 'Status', 'Published', 'Updated', <span key="v" className="block text-right">Views (30d)</span>, '']}
         empty="No posts yet. Create the first one."
       />
     </>

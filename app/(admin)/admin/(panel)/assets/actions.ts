@@ -3,9 +3,10 @@
 import crypto from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '../../../../../lib/admin-auth';
-import { assetFiles, saveSetting, SOCIAL_NETWORKS, storageConfigured, type AssetKind, type BrandColor, type SocialProfile } from '../../../../../lib/brand';
+import { assetFiles, saveSetting, SOCIAL_NETWORKS, storageConfigured, type AssetKind, type SocialProfile } from '../../../../../lib/brand';
 import { db } from '../../../../../lib/db';
 
+// Brand colors, fonts and uploaded files are read-only once in place: there are no actions to edit or delete them.
 export type FormState = { error: string; ok?: string };
 
 const MAX_BYTES = 3.9 * 1024 * 1024; // under the 4mb server action limit, with multipart overhead
@@ -42,34 +43,8 @@ export async function uploadAsset(_state: FormState, form: FormData): Promise<Fo
   return { error: '', ok: `Uploaded ${name}.` };
 }
 
-export async function deleteAsset(form: FormData) {
-  await requireAdmin();
-  const id = Number(form.get('id'));
-  const [row] = await db()`DELETE FROM assets WHERE id = ${id} RETURNING object_key`;
-  if (row) await assetFiles().delete(String(row.object_key));
-  revalidatePath('/admin/assets');
-}
 
-const HEX = /^#[0-9a-f]{6}$/i;
 
-export async function saveColors(_state: FormState, form: FormData): Promise<FormState> {
-  await requireAdmin();
-  const names = form.getAll('name').map(String);
-  const hexes = form.getAll('hex').map(String);
-  const usages = form.getAll('usage').map(String);
-  const colors: BrandColor[] = [];
-  for (let i = 0; i < names.length; i++) {
-    const name = names[i].trim().slice(0, 60);
-    const hex = hexes[i].trim().toLowerCase();
-    if (!name && !hex) continue;
-    if (!name) return { error: `Color ${i + 1} needs a name.` };
-    if (!HEX.test(hex)) return { error: `“${name}” needs a hex value like #3e5e49.` };
-    colors.push({ name, hex, usage: (usages[i] ?? '').trim().slice(0, 120) });
-  }
-  await saveSetting('colors', colors.slice(0, 24));
-  revalidatePath('/admin/assets');
-  return { error: '', ok: 'Colors saved.' };
-}
 
 export async function saveSocial(_state: FormState, form: FormData): Promise<FormState> {
   await requireAdmin();

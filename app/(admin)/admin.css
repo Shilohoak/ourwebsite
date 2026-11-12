@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Admin only: this stylesheet is loaded by app/(admin)/layout.tsx, never by the public site. */
+:root {
+  --bg: #f4f4f5;
+  --panel: #ffffff;
+  --line: #e4e4e7;
+  --ink: #0a0a0a;
+  --ink-2: #52525b;
+  --ink-3: #71717a;
+  --accent: #1a8a5a;
+  --accent-soft: #e7f5ee;
+  --series-1: #1a8a5a;
+  --series-2: #4f6bed;
+  --danger: #c2271b;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Post preview: a readable approximation of the public post styles. */
+.post-preview h2,
+.post-preview h3 {
+  font-weight: 600;
+  font-size: 1.15rem;
+  margin: 1.4em 0 0.5em;
+}
+.post-preview p {
+  margin: 0 0 1em;
+  line-height: 1.65;
+}
+.post-preview ul,
+.post-preview ol {
+  margin: 0 0 1em 1.25em;
+  list-style: disc;
+}
+.post-preview ol {
+  list-style: decimal;
+}
+.post-preview li {
+  margin: 0.25em 0;
+}
+.post-preview a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.post-preview img {
+  max-width: 100%;
+  height: auto;
+}

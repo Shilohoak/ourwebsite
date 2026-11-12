@@ -1,15 +1,23 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { SITE_PAGES } from '../../lib/site-pages.mjs';
+import { LISTING_PAGES, getPublishedPost, listPosts, renderListing, renderPost } from '../../lib/posts';
 
-// Serves the mirrored WordPress pages from site-html/ (see scripts/mirror-wp.mjs).
+// Serves the mirrored WordPress pages from site-html/ (see scripts/mirror-wp.mjs)
+// and the blog posts from the Neon `posts` table, rendered into site-html/_post-template.html.
+// Pages are cached until the admin changes a post (see lib/revalidate-site.ts).
 const HTML_DIR = path.join(process.cwd(), 'site-html');
 
 export const dynamic = 'force-static';
-export const dynamicParams = false;
+// New posts get a page on first visit, without a redeploy.
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return SITE_PAGES.map((slug) => ({
+export async function generateStaticParams() {
+  const posts = await listPosts({ publishedOnly: true }).catch((error) => {
+    console.warn('Could not list posts for prerendering:', error);
+    return [];
+  });
+  return [...SITE_PAGES, ...posts.map((post) => post.slug)].map((slug) => ({
     slug: slug ? slug.split('/') : [],
   }));
 }
@@ -21,15 +29,16 @@ const headers = {
   'cdn-cache-control': 'public, s-maxage=31536000, stale-while-revalidate=86400',
 };
 
-export async function GET(_request: Request, { params }: { params: Promise<{ slug?: string[] }> }) {
-  const slug = (await params).slug ?? [];
-  const file = path.join(HTML_DIR, (slug.join('__') || 'index') + '.html');
-  const page = await fs.readFile(file, 'utf8').catch(() => null);
-  if (page !== null) {
-    return new Response(page, { headers });
-  }
-  const notFound = await fs.readFile(path.join(HTML_DIR, '_404.html'), 'utf8');
-  return new Response(notFound, {
+const TRACKER = '<script src="/site-track.js" defer></script>';
+
+function withTracker(html: string) {
+  const at = html.lastIndexOf('</body>');
+  return at === -1 ? html + TRACKER : html.slice(0, at) + TRACKER + html.slice(at);
+}
+
+async function notFound() {
+  const page = await fs.readFile(path.join(HTML_DIR, '_404.html'), 'utf8');
+  return new Response(page, {
     status: 404,
     headers: {
       'content-type': 'text/html; charset=utf-8',
@@ -38,4 +47,22 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
       'cdn-cache-control': 'no-store',
     },
   });
+}
+
+export async function GET(_request: Request, { params }: { params: Promise<{ slug?: string[] }> }) {
+  const slug = (await params).slug ?? [];
+  // Underscore files (_404, _post-template, ...) are internal, never pages.
+  if (slug.some((part) => part.startsWith('_') || part.includes('..'))) return notFound();
+  const key = slug.join('/');
+
+  if (slug.length === 1) {
+    const post = await getPublishedPost(key);
+    if (post) return new Response(withTracker(await renderPost(post)), { headers });
+  }
+
+  if (!SITE_PAGES.includes(key)) return notFound();
+  let page = await fs.readFile(path.join(HTML_DIR, (slug.join('__') || 'index') + '.html'), 'utf8').catch(() => null);
+  if (page === null) return notFound();
+  if (LISTING_PAGES.includes(key)) page = renderListing(page, await listPosts({ publishedOnly: true }));
+  return new Response(withTracker(page), { headers });
 }

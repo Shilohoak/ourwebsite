@@ -39,3 +39,6 @@ next-env.d.ts
 # verification builds
 /.next-verify/
 /site-html.tmp/
+.neon
+
+.vercel

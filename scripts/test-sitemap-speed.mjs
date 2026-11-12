@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 
 const BASE_URL = 'http://localhost:3000';
-const sitemapXml = fs.readFileSync('public/sitemap.xml', 'utf8');
+const sitemapXml = await (await fetch(`${BASE_URL}/sitemap.xml`)).text();
 
 // Extract all <loc> URLs
 const urls = [...sitemapXml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);

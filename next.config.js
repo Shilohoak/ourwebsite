@@ -8,7 +8,8 @@ const youtube = 'https://www.youtube.com https://www.youtube-nocookie.com';
 // 'unsafe-inline' is required: the mirrored Elementor pages depend on inline scripts and styles.
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' blob: ${typeform} ${google} ${youtube}`,
+  // React needs eval only in development (call stacks, fast refresh).
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} blob: ${typeform} ${google} ${youtube}`,
   `style-src 'self' 'unsafe-inline' ${typeform} https://fonts.googleapis.com`,
   `font-src 'self' data: https://fonts.gstatic.com ${typeform}`,
   `img-src 'self' data: blob: https://res.cloudinary.com https://secure.gravatar.com https://s.w.org ${typeform} ${google}`,
@@ -45,14 +46,22 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  experimental: {
+    // Asset uploads in the admin go through a server action. Vercel caps request bodies at 4.5MB.
+    serverActions: { bodySizeLimit: '4mb' },
+  },
   outputFileTracingIncludes: {
     '/[[...slug]]': siteHtml,
     '/wp-json/bit-assist/v1/iframe': siteHtml,
     '/wp-json/bit-assist/v1/bitAssistWidget': siteHtml,
+    // The admin lists site-html pages and the featured images in public/blog.
+    '/admin/**/*': [...siteHtml, './public/blog/**/*'],
   },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
+      { source: '/admin/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'Cache-Control', value: 'no-store' }] },
+      { source: '/member-dash/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'Cache-Control', value: 'no-store' }] },
       { source: '/wp-content/:path*', headers: longCache },
       { source: '/wp-includes/:path*', headers: longCache },
       { source: '/fonts/:path*', headers: longCache },

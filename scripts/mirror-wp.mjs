@@ -364,15 +364,7 @@ function preloadHero() {
   fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('</title>', `</title>\n<link rel="preconnect" href="https://res.cloudinary.com" crossorigin />\n<link rel="preload" as="image" href="${hero}" fetchpriority="high" />`));
 }
 
-// Built from the page list, so it never depends on WordPress answering.
-function writeSitemap() {
-  const today = new Date().toISOString().slice(0, 10);
-  const urls = PAGES
-    .filter((slug) => !slug.startsWith('author/')) // noindex
-    .map((slug) => `  <url>\n    <loc>${SITE_URL}/${slug}${slug ? '/' : ''}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`);
-  fs.writeFileSync(path.join(OUT_PUBLIC, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
-  console.log('sitemap', urls.length, 'urls');
-}
+// /sitemap.xml is served by app/sitemap.xml/route.ts from the page list and the posts table.
 
 // WordPress has no featured images set. Files live in public/blog.
 const FEATURED_IMAGES = {
@@ -408,7 +400,6 @@ function finalizePages() {
     const html = fs.readFileSync(target, 'utf8');
     if (!/site-post-(hero|card-image)/.test(html)) fs.writeFileSync(target, addFeaturedImages(html));
   }
-  writeSitemap();
 }
 
 async function main() {

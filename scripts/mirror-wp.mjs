@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { SITE_PAGES } from '../lib/site-pages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'https://shilohoak.health';
@@ -18,14 +19,7 @@ const SOURCE = path.join(ROOT, 'wp-source');
 // The address Vercel serves the site from. shilohoak.health redirects to it.
 const SITE_URL = 'https://www.shilohoak.health';
 
-const PAGES = [
-  '', 'about-us', 'contact-us', 'terms-and-conditions', 'privacy-policy', 'live-online-sessions',
-  'free-consultation', 'book-service', 'customer-cabinet', 'personal-assessment', 'our-blog',
-  '10-best-mental-health-care-providers-in-texas-new-mexico',
-  '10-best-adhd-treatment-consultants-in-texas-new-mexico',
-  '10-best-psychiatric-consultants-in-texas-new-mexico-and-why-shiloh-oak-behavioral-health-is-1',
-  'category/mental-health', 'author/mastershiloaskweb',
-];
+const PAGES = SITE_PAGES;
 
 const pageFile = (slug) => path.join(OUT_HTML, (slug || 'index').replace(/\//g, '__') + '.html');
 
@@ -57,7 +51,7 @@ const LOCAL_BUSINESS = {
   name: 'Shiloh Oak Behavioral Health PLLC',
   url: `${ORIGIN}/`,
   telephone: '+1-210-338-9701',
-  email: 'info@shilohoak.health',
+  email: 'support@shilohoak.health',
   image: SHARE_IMAGE,
   address: { '@type': 'PostalAddress', streetAddress: '3903 Wiseman Blvd #101B', addressLocality: 'San Antonio', addressRegion: 'TX', postalCode: '78251', addressCountry: 'US' },
   areaServed: [{ '@type': 'State', name: 'Texas' }, { '@type': 'State', name: 'New Mexico' }],
@@ -79,7 +73,24 @@ function improveSeo(input, slug) {
       ? html.replace(/<meta name="description"[^>]*>/i, tag)
       : html.replace('</title>', `</title>\n${tag}`);
     html = html.replace(/(<meta (?:property="og:description"|name="twitter:description") content=")[^"]*/g, `$1${description}`);
+    if (!/property="og:description"/.test(html)) {
+      html = html.replace('</head>', `<meta property="og:description" content="${description}" />\n<meta name="twitter:description" content="${description}" />\n</head>`);
+    }
   }
+
+  // Standardized, high-resolution same-domain favicons for Google Search and all browsers.
+  const faviconTags = [
+    '<link rel="icon" href="/favicon.ico" sizes="any" />',
+    '<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />',
+    '<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />',
+    '<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />',
+    '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />',
+    '<link rel="manifest" href="/site.webmanifest" />',
+  ].join('\n');
+  html = html
+    .replace(/<link\b[^>]*rel=["'](?:(?:shortcut\s+)?icon|apple-touch-icon)["'][^>]*>\s*/gi, '')
+    .replace(/<meta\b[^>]*name=["']msapplication-TileImage["'][^>]*>\s*/gi, '')
+    .replace('</head>', `${faviconTags}\n</head>`);
 
   // Link previews on social media and messaging apps need an image.
   if (/rel="canonical"/.test(html) && !/property="og:image"/.test(html)) {
@@ -92,7 +103,22 @@ function improveSeo(input, slug) {
   }
 
   // There is no site search here, so do not advertise one to Google.
-  html = html.replace(/,"potentialAction":\{"@type":"SearchAction"[^}]*\}/g, '');
+  html = html.replace(/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi, (tag, jsonStr) => {
+    try {
+      const data = JSON.parse(jsonStr);
+      const graph = data['@graph'] || [data];
+      let changed = false;
+      for (const item of graph) {
+        if (item && item['@type'] === 'WebSite' && item.potentialAction) {
+          delete item.potentialAction;
+          changed = true;
+        }
+      }
+      return changed ? tag.replace(jsonStr, () => JSON.stringify(data)) : tag;
+    } catch {
+      return tag;
+    }
+  });
 
   if (slug === '') {
     html = html.replace('</head>', `<script type="application/ld+json">${JSON.stringify(LOCAL_BUSINESS)}</script>\n</head>`);
@@ -177,11 +203,44 @@ function removeDeadDomain(html) {
   const blank = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
   return html
     .replace(/https?:\/\/shilohoak\.org\/free-consult\/?/g, '/free-consultation/')
-    .replace(/support@shilohoak\.(?:org|health)/g, 'info@shilohoak.health')
+    .replace(/support@shilohoak\.org/g, 'support@shilohoak.health')
     .replace(/https?:(\\?\/){2}shilohoak\.org\\?\/wp-content\\?\/uploads\\?\/2025\\?\/08\\?\/ChatGPT-Image-Aug-9-2025-06_44_19-PM[^"'\s,&]*/g, '/wp-content/uploads/2025/08/consultation-photo.jpg')
     .replace(/https?:\/\/shilohoak\.org\/wp-content\/uploads\/2025\/08\/download-1png\.png/g, blank)
     .replace(/https?:\\\/\\\/shilohoak\.org\\\//g, '\\/')
     .replace(/https?:\/\/shilohoak\.org\//g, '/');
+}
+
+const HIPAA_FORM_NOTICE = `<div class="site-hipaa-notice" role="note" aria-label="Confidentiality and emergency notice">
+<p><span class="site-crisis-tag">Emergency Notice</span> <strong>Not for Crisis Care:</strong> This website and form are not monitored 24/7. If you or someone you know is experiencing suicidal thoughts, self-harm, severe psychiatric distress, or a medical emergency, please call or text <strong><a href="tel:988">988</a></strong> to reach the <strong>Suicide &amp; Crisis Lifeline</strong> (24/7 nationwide), call <strong><a href="tel:911">911</a></strong>, or go to the nearest emergency room immediately.</p>
+<p><span class="site-phi-tag">HIPAA Notice</span> <strong>Confidentiality Warning:</strong> This form is for general inquiries and non-urgent appointment scheduling requests only. To protect your privacy under federal HIPAA and state regulations, please do not submit confidential psychiatric history, clinical symptom details, or sensitive medical records through this public form. Established patients should communicate clinical information through our secure, HIPAA-compliant patient portal or by calling (210) 338-9701.</p>
+</div>`;
+
+const ASSESSMENT_DISCLAIMER = `<div class="site-assessment-disclaimer" role="note" aria-label="Clinical screening disclaimer">
+<p style="margin: 0 0 8px 0; font-weight: 700; color: #1b1f29; font-size: 15px;"><strong>Clinical Screening &amp; Educational Disclaimer:</strong></p>
+<p style="margin: 0 0 8px 0;">This self-assessment tool is an educational screening questionnaire designed to help you reflect on your mental wellness and determine whether professional psychiatric consultation may be helpful. It is <strong>NOT a diagnostic assessment, clinical psychiatric evaluation, or substitute for professional medical advice</strong>. Completing this questionnaire does not establish a clinician-patient relationship with Shiloh Oak Behavioral Health PLLC or Dr. Chinwe Ojiyi.</p>
+<p style="margin: 0; font-size: 12px; color: #5a6072;"><span class="site-crisis-tag">24/7 Crisis Help</span> If you are in crisis or experiencing thoughts of self-harm, please call or text <strong><a href="tel:988">988</a></strong> (Suicide &amp; Crisis Lifeline) or call <strong><a href="tel:911">911</a></strong> immediately.</p>
+</div>`;
+
+const FOOTER_CRISIS_NOTICE = `<div class="site-footer-crisis" role="note" aria-label="Crisis lifeline notice">
+<p style="margin: 0 0 4px 0;"><strong>24/7 Crisis Support:</strong> If you or a loved one is in distress or experiencing a mental health emergency, please call or text <strong><a href="tel:988">988</a></strong> for the free, confidential Suicide &amp; Crisis Lifeline (US nationwide). For medical emergencies, call <strong><a href="tel:911">911</a></strong>.</p>
+<p style="margin: 0; font-size: 11px; opacity: 0.85;">Shiloh Oak Behavioral Health PLLC &bull; Outpatient Psychiatric Practice Licensed in Texas &amp; New Mexico &bull; Adheres to federal HIPAA Privacy &amp; Security Rules and Texas Medical Records Privacy Act (HB 300).</p>
+</div>`;
+
+function addHealthCompliance(input, slug) {
+  let html = input;
+
+  // Add HIPAA & Crisis Notice before the submit container on all forms
+  html = html.replace(/(<div class="wpforms-submit-container"[^>]*>)/g, `${HIPAA_FORM_NOTICE}\n$1`);
+
+  // Add assessment disclaimer on personal assessment page
+  if (slug === 'personal-assessment') {
+    html = html.replace(/(<div data-tf-live="[^"]*"[^>]*><\/div>)/, `${ASSESSMENT_DISCLAIMER}\n$1`);
+  }
+
+  // Add 24/7 crisis banner to footer
+  html = html.replace(/(<div class="site-footer-below-section-1[^>]*>)/, `${FOOTER_CRISIS_NOTICE}\n$1`);
+
+  return html;
 }
 
 function transform(input, slug) {
@@ -234,7 +293,7 @@ function transform(input, slug) {
   // Form backends live in WordPress; see public/site-forms.js.
   html = html.replace('</body>', '<script src="/site-forms.js" defer></script>\n<script src="/site-a11y.js" defer></script>\n</body>');
 
-  return improveSeo(removeDeadDomain(html.replace(/@@HELD(\d+)@@/g, (_, i) => held[+i])), slug);
+  return addHealthCompliance(improveSeo(removeDeadDomain(html.replace(/@@HELD(\d+)@@/g, (_, i) => held[+i])), slug), slug);
 }
 
 // Download the fonts the site uses. Roboto is requested by Elementor but never used.

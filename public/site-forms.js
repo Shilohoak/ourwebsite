@@ -13,6 +13,88 @@
   var proof = null;
   var proofStarted = 0;
 
+  // Behavioral telemetry to distinguish human visitors from AI agents, headless browsers and bots
+  var telemetry = {
+    mouseMoves: 0,
+    keystrokes: 0,
+    touches: 0,
+    trustedEvents: 0,
+    firstInteraction: 0,
+  };
+
+  function trackEvent(e) {
+    if (!telemetry.firstInteraction) telemetry.firstInteraction = Date.now();
+    if (e && e.isTrusted) telemetry.trustedEvents++;
+  }
+
+  document.addEventListener('mousemove', function (e) {
+    trackEvent(e);
+    telemetry.mouseMoves++;
+  }, { passive: true });
+
+  document.addEventListener('touchstart', function (e) {
+    trackEvent(e);
+    telemetry.touches++;
+  }, { passive: true });
+
+  document.addEventListener('keydown', function (e) {
+    trackEvent(e);
+    if (e.target && e.target.closest && e.target.closest('#wpforms-form-365')) {
+      telemetry.keystrokes++;
+      startProof();
+    }
+  }, { passive: true });
+
+  function checkAutomation() {
+    try {
+      if (navigator.webdriver) return true;
+      if (window.__nightmare || window._phantom || window.callPhantom) return true;
+      if (window.__selenium_unwrapped || window.__webdriver_evaluate || window.__driver_evaluate) return true;
+      if (document.documentElement && document.documentElement.getAttribute('webdriver')) return true;
+      if (window.navigator && window.navigator.userAgent && /HeadlessChrome|PhantomJS|Electron/i.test(window.navigator.userAgent)) return true;
+    } catch (err) {}
+    return false;
+  }
+
+  function injectDecoys() {
+    var forms = document.querySelectorAll('.wpforms-form');
+    forms.forEach(function (form) {
+      if (!form || form.querySelector('._sh_trap')) return;
+      var trap = document.createElement('div');
+      trap.className = '_sh_trap';
+      trap.style.cssText = 'position:absolute!important;left:-9999px!important;top:-9999px!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;';
+      trap.setAttribute('aria-hidden', 'true');
+
+      var decoy1 = document.createElement('input');
+      decoy1.type = 'text';
+      decoy1.name = 'sh_contact_site';
+      decoy1.tabIndex = -1;
+      decoy1.autocomplete = 'off';
+
+      var decoy2 = document.createElement('input');
+      decoy2.type = 'text';
+      decoy2.name = 'sh_contact_organization';
+      decoy2.tabIndex = -1;
+      decoy2.autocomplete = 'off';
+
+      trap.appendChild(decoy1);
+      trap.appendChild(decoy2);
+      form.appendChild(trap);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', injectDecoys);
+  } else {
+    injectDecoys();
+  }
+
+  function decoyFilled(form) {
+    var site = form.querySelector('[name="sh_contact_site"]');
+    var org = form.querySelector('[name="sh_contact_organization"]');
+    return Boolean((site && site.value) || (org && org.value));
+  }
+
   function leadingZeroBits(bytes) {
     var bits = 0;
     for (var i = 0; i < bytes.length; i++) {
@@ -63,7 +145,8 @@
   }
 
   document.addEventListener('focusin', function (event) {
-    if (event.target.closest && event.target.closest('#wpforms-form-365')) startProof();
+    trackEvent(event);
+    if (event.target.closest && event.target.closest('.wpforms-form')) startProof();
   });
 
   function showNotice(form, text) {
@@ -100,6 +183,18 @@
     button.disabled = true;
     button.textContent = button.getAttribute('data-alt-text') || 'Sending...';
 
+    var duration = telemetry.firstInteraction ? (Date.now() - telemetry.firstInteraction) : (Date.now() - proofStarted);
+    var phone = value(form, 'wpforms[fields][4]');
+    var service = value(form, 'wpforms[fields][5][]') || value(form, 'wpforms[fields][5]');
+    var rawSubject = value(form, 'wpforms[fields][3]');
+    var rawMsg = value(form, 'wpforms[fields][2]');
+    var parts = [];
+    if (phone) parts.push('Phone: ' + phone);
+    if (service) parts.push('Service Requested: ' + service);
+    if (rawMsg) parts.push('\n' + rawMsg);
+    var finalMessage = parts.join('\n') || 'Consultation request from website form.';
+    var finalSubject = rawSubject || (service ? 'Consultation Request: ' + service : 'Appointment Request');
+
     startProof().then(afterMinimumTime).then(function (solved) {
       return fetch('/api/contact/', {
         method: 'POST',
@@ -108,10 +203,19 @@
           firstName: value(form, 'wpforms[fields][0][first]'),
           lastName: value(form, 'wpforms[fields][0][last]'),
           email: value(form, 'wpforms[fields][1]'),
-          subject: value(form, 'wpforms[fields][3]'),
-          message: value(form, 'wpforms[fields][2]'),
+          subject: finalSubject,
+          message: finalMessage,
           honeypot: honeypot(form),
+          decoy: decoyFilled(form),
           proof: solved,
+          telemetry: {
+            dur: duration,
+            mm: telemetry.mouseMoves,
+            ks: telemetry.keystrokes,
+            ts: telemetry.touches,
+            tr: telemetry.trustedEvents,
+            wd: checkAutomation(),
+          },
         }),
       });
     })
@@ -144,10 +248,12 @@
   // Clicking Send blurs the last field, which clears its error and moves the button
   // up mid-click, so the click misses. Keep focus in place until the click is done.
   document.addEventListener('mousedown', function (event) {
+    trackEvent(event);
     if (event.target.closest && event.target.closest('.wpforms-form [type=submit]')) event.preventDefault();
   });
 
   document.addEventListener('submit', function (event) {
+    trackEvent(event);
     var form = event.target;
     if (!form.matches('.wpforms-form, #ast-commentform')) return;
     event.preventDefault();
@@ -157,7 +263,7 @@
     var $ = window.jQuery;
     if ($ && $.fn.valid && !$(form).valid()) return;
 
-    if (form.id === 'wpforms-form-365') sendContact(form);
+    if (form.matches('.wpforms-form')) sendContact(form);
     else showNotice(form, NOT_CONNECTED);
   }, true);
 })();

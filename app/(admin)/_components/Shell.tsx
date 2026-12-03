@@ -7,8 +7,8 @@ import {
   ExternalLink,
   Files,
   Image as ImageIcon,
+  Inbox,
   LayoutGrid,
-  LogOut,
   Menu,
   MousePointerClick,
   Newspaper,
@@ -17,10 +17,11 @@ import {
   Share2,
   X,
 } from 'lucide-react';
-import { signOut } from '../member-dash/actions';
+import { UserMenu } from './UserMenu';
 
 const NAV = [
   { href: '/admin/', label: 'Overview', icon: LayoutGrid },
+  { href: '/admin/submissions/', label: 'Form submissions', icon: Inbox },
   { href: '/admin/pages/', label: 'Pages', icon: Files },
   { href: '/admin/posts/', label: 'Posts', icon: Newspaper },
   { href: '/admin/clicks/', label: 'Clicks & CTAs', icon: MousePointerClick },
@@ -34,7 +35,7 @@ function isActive(pathname: string, href: string) {
 
 // Neon-console-style frame. Desktop (lg+): a sidebar beside the content that collapses to an icon rail.
 // Smaller screens: the sidebar is a slide-out drawer over the content, opened from the header button.
-export function Shell({ children }: { children: React.ReactNode }) {
+export function Shell({ email, children }: { email: string; children: React.ReactNode }) {
   const pathname = usePathname();
   const [expanded, setExpanded] = useState(true);
   const [drawer, setDrawer] = useState(false);
@@ -107,11 +108,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <span className="hidden sm:inline">View site</span> <ExternalLink size={14} aria-hidden />
             <span className="sr-only sm:hidden">View site</span>
           </a>
-          <form action={signOut}>
-            <button title="Sign out" className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-[var(--ink-2)] hover:bg-zinc-200/70 sm:px-3">
-              <LogOut size={15} aria-hidden /> <span className="sr-only sm:not-sr-only">Sign out</span>
-            </button>
-          </form>
+          <UserMenu email={email} />
         </div>
       </header>
 

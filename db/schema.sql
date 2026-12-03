@@ -62,3 +62,23 @@ CREATE TABLE IF NOT EXISTS admin_users (
   created_at timestamptz NOT NULL DEFAULT now(),
   last_login_at timestamptz
 );
+
+-- Messages sent through the website's consultation and contact forms, shown on /admin/submissions/.
+CREATE TABLE IF NOT EXISTS form_submissions (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name text NOT NULL,
+  email text NOT NULL,
+  subject text NOT NULL,
+  message text NOT NULL,
+  emailed boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+-- Which form it came from: 'contact', 'consultation' or ''.
+ALTER TABLE form_submissions ADD COLUMN IF NOT EXISTS form text NOT NULL DEFAULT '';
+CREATE INDEX IF NOT EXISTS form_submissions_created_idx ON form_submissions (created_at DESC);
+
+-- Pages open on screen right now, for the "Live visitors" card. Rows are removed within minutes.
+CREATE TABLE IF NOT EXISTS live_visitors (
+  id text PRIMARY KEY,
+  seen_at timestamptz NOT NULL DEFAULT now()
+);

@@ -27,6 +27,7 @@ console.log('after login:', page.url());
 
 const pages = [
   ['1-overview', '/admin/'],
+  ['2-submissions', '/admin/submissions/'],
   ['3-pages', '/admin/pages/'],
   ['4-posts', '/admin/posts/'],
   ['5-post-edit', '/admin/posts/adult-adhd-symptoms-diagnosis-texas-new-mexico/'],
@@ -35,6 +36,7 @@ const pages = [
   ['8-clicks-page', '/admin/clicks/?path=%2Fabout-us%2F'],
   ['10-assets', '/admin/assets/'],
   ['11-social', '/admin/social/'],
+  ['12-profile', '/admin/profile/'],
 ];
 for (const [name, url] of pages) {
   const res = await page.goto(BASE + url, { waitUntil: 'networkidle2', timeout: 60000 });

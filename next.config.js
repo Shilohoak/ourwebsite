@@ -34,6 +34,26 @@ const securityHeaders = [
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
 ];
 
+// WordPress post and page IDs, from the postid-/page-id- body classes in wp-source/.
+const WP_POST_IDS = {
+  2666: '/10-best-adhd-treatment-consultants-in-texas-new-mexico/',
+  2673: '/10-best-mental-health-care-providers-in-texas-new-mexico/',
+  2651: '/10-best-psychiatric-consultants-in-texas-new-mexico-and-why-shiloh-oak-behavioral-health-is-1/',
+};
+const WP_PAGE_IDS = {
+  447: '/about-us/',
+  2905: '/book-service/',
+  872: '/contact-us/',
+  2790: '/customer-cabinet/',
+  2537: '/free-consultation/',
+  // 1070 is the homepage: /?page_id=1070 already shows it with a canonical to /, and a redirect to /
+  // would loop, since Next.js keeps the query string.
+  726: '/live-online-sessions/',
+  2577: '/personal-assessment/',
+  3: '/privacy-policy/',
+  2257: '/terms-and-conditions/',
+};
+
 const longCache = [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }];
 
 const nextConfig = {
@@ -47,7 +67,7 @@ const nextConfig = {
     unoptimized: true,
   },
   experimental: {
-    // Asset uploads in the admin go through a server action. Vercel caps request bodies at 4.5MB.
+    // Long blog posts are saved through a server action. Vercel caps request bodies at 4.5MB.
     serverActions: { bodySizeLimit: '4mb' },
   },
   outputFileTracingIncludes: {
@@ -78,6 +98,18 @@ const nextConfig = {
       ...['sitemap_index', 'page-sitemap', 'post-sitemap', 'category-sitemap', 'wp-sitemap'].map((name) => ({
         source: `/${name}.xml`,
         destination: '/sitemap.xml',
+        permanent: true,
+      })),
+      // WordPress core sitemaps (wp-sitemap-posts-post-1.xml, ...).
+      { source: '/:name(wp-sitemap-.+)\\.xml', destination: '/sitemap.xml', permanent: true },
+      // Old WordPress ID links (/?p=2666, /?page_id=447) that Google may still hold: send each to its page.
+      ...[
+        ...Object.entries(WP_POST_IDS).map(([id, path]) => ({ key: 'p', id, path })),
+        ...Object.entries(WP_PAGE_IDS).map(([id, path]) => ({ key: 'page_id', id, path })),
+      ].map(({ key, id, path }) => ({
+        source: '/',
+        has: [{ type: 'query', key, value: id }],
+        destination: path,
         permanent: true,
       })),
     ];

@@ -203,7 +203,8 @@ function improveAccessibility(input, slug) {
 function removeDeadDomain(html) {
   const blank = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
   return html
-    .replace(/https?:\/\/shilohoak\.org\/free-consult\/?/g, '/free-consultation/')
+    // /free-consult only redirects to /free-consultation/; link the page itself so search engines see no redirect.
+    .replace(/(https?:\/\/(?:www\.)?shilohoak\.(?:org|health))?\/free-consult\/?(?=["'])/g, '/free-consultation/')
     .replace(/support@shilohoak\.org/g, 'support@shilohoak.health')
     .replace(/https?:(\\?\/){2}shilohoak\.org\\?\/wp-content\\?\/uploads\\?\/2025\\?\/08\\?\/ChatGPT-Image-Aug-9-2025-06_44_19-PM[^"'\s,&]*/g, '/wp-content/uploads/2025/08/consultation-photo.jpg')
     .replace(/https?:\/\/shilohoak\.org\/wp-content\/uploads\/2025\/08\/download-1png\.png/g, blank)

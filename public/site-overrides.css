@@ -448,3 +448,19 @@ textarea:focus-visible,
     width: 100%;
   }
 }
+
+/* Links to other articles under each blog post (lib/posts.ts). */
+.site-related {
+  margin-top: 40px;
+  border-top: 1px solid #e5e5e5;
+  padding-top: 24px;
+}
+
+.site-related h2 {
+  font-size: 1.4rem;
+  margin-bottom: 12px;
+}
+
+.site-related li {
+  margin-bottom: 8px;
+}

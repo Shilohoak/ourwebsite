@@ -55,7 +55,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   if (slug.some((part) => part.startsWith('_') || part.includes('..'))) return notFound();
   const key = slug.join('/');
 
-  if (slug.length === 1) {
+  // Only something shaped like a post slug is looked up, so scanner URLs never reach the database.
+  if (slug.length === 1 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(key) && key.length <= 200) {
     const post = await getPublishedPost(key);
     if (post) return new Response(withTracker(await renderPost(post)), { headers });
   }

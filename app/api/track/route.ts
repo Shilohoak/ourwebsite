@@ -1,4 +1,5 @@
 import { db, hasDatabase } from '../../../lib/db';
+import { addHit, clientIp, isLimited } from '../../../lib/rate-limit';
 
 // Receives events from public/site-track.js. Stores no IP address, cookie or user agent string.
 const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|pingdom|uptime|monitor/i;
@@ -9,6 +10,18 @@ function device(ua: string) {
   return 'desktop';
 }
 
+const WINDOW = 60_000;
+const MAX_PER_WINDOW = 60;
+
+// Browsers always send Origin with a POST, so a missing or foreign one is a script.
+function sameSite(origin: string | null, host: string | null) {
+  try {
+    return Boolean(origin && host && new URL(origin).host === host);
+  } catch {
+    return false;
+  }
+}
+
 const clip = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '');
 
 export async function POST(request: Request) {
@@ -16,9 +29,13 @@ export async function POST(request: Request) {
   const origin = request.headers.get('origin');
   const host = request.headers.get('host');
   // Only accept beacons sent by pages on this site.
-  if (!hasDatabase() || BOTS.test(ua) || (origin && host && new URL(origin).host !== host)) {
+  if (!hasDatabase() || BOTS.test(ua) || !sameSite(origin, host)) {
     return new Response(null, { status: 204 });
   }
+  const key = 'track:' + clientIp(request.headers);
+  if (isLimited(key, MAX_PER_WINDOW, WINDOW)) return new Response(null, { status: 429 });
+  addHit(key, WINDOW);
+  if (Number(request.headers.get('content-length') ?? 0) > 2000) return new Response(null, { status: 413 });
   const raw = await request.text();
   if (raw.length > 2000) return new Response(null, { status: 413 });
   let event: Record<string, unknown>;

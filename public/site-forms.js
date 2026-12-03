@@ -1,6 +1,7 @@
 // The site's forms originally submitted to WordPress, which this copy does not
-// include. The contact form now posts to /api/contact. The others are not
-// connected yet, so they say so rather than dropping the visitor's message.
+// include. The contact form and our consultation form (scripts/consult-form.mjs)
+// post to /api/contact. Comment forms are not connected, so they say so rather
+// than dropping the visitor's message.
 (function () {
   var PHONE = '(210) 338-9701';
   var NOT_CONNECTED = 'This form is not connected yet, so your message was not sent. Please call ' + PHONE + '.';
@@ -39,7 +40,7 @@
 
   document.addEventListener('keydown', function (e) {
     trackEvent(e);
-    if (e.target && e.target.closest && e.target.closest('#wpforms-form-365')) {
+    if (e.target && e.target.closest && e.target.closest('.wpforms-form, .so-form')) {
       telemetry.keystrokes++;
       startProof();
     }
@@ -57,7 +58,7 @@
   }
 
   function injectDecoys() {
-    var forms = document.querySelectorAll('.wpforms-form');
+    var forms = document.querySelectorAll('.wpforms-form, .so-form');
     forms.forEach(function (form) {
       if (!form || form.querySelector('._sh_trap')) return;
       var trap = document.createElement('div');
@@ -146,7 +147,7 @@
 
   document.addEventListener('focusin', function (event) {
     trackEvent(event);
-    if (event.target.closest && event.target.closest('.wpforms-form')) startProof();
+    if (event.target.closest && event.target.closest('.wpforms-form, .so-form')) startProof();
   });
 
   function showNotice(form, text) {
@@ -178,34 +179,60 @@
     return filled;
   }
 
+  // The Contact page's WPForms form.
+  function contactFields(form) {
+    return {
+      firstName: value(form, 'wpforms[fields][0][first]'),
+      lastName: value(form, 'wpforms[fields][0][last]'),
+      email: value(form, 'wpforms[fields][1]'),
+      subject: value(form, 'wpforms[fields][3]'),
+      message: value(form, 'wpforms[fields][2]'),
+      honeypot: honeypot(form),
+    };
+  }
+
+  // Our consultation form. Phone and services travel inside the message.
+  function consultFields(form) {
+    var services = [].map.call(form.querySelectorAll('[name="services"]:checked'), function (box) { return box.value; });
+    return {
+      firstName: value(form, 'firstName'),
+      lastName: value(form, 'lastName'),
+      email: value(form, 'email'),
+      subject: value(form, 'subject'),
+      message: 'Phone: ' + value(form, 'phone') + '\nServices: ' + services.join(', ') + '\n\n' + value(form, 'message'),
+    };
+  }
+
+  // At least one service has to be ticked; the browser shows the message.
+  function checkServices(form) {
+    var first = form.querySelector('[name="services"]');
+    if (!first) return;
+    first.setCustomValidity(form.querySelector('[name="services"]:checked') ? '' : 'Please select at least one service.');
+  }
+  document.querySelectorAll('.so-form').forEach(function (form) {
+    checkServices(form);
+    form.addEventListener('change', function () { checkServices(form); });
+  });
+
   function sendContact(form) {
     var button = form.querySelector('[type=submit]');
     button.disabled = true;
     button.textContent = button.getAttribute('data-alt-text') || 'Sending...';
 
     var duration = telemetry.firstInteraction ? (Date.now() - telemetry.firstInteraction) : (Date.now() - proofStarted);
-    var phone = value(form, 'wpforms[fields][4]');
-    var service = value(form, 'wpforms[fields][5][]') || value(form, 'wpforms[fields][5]');
-    var rawSubject = value(form, 'wpforms[fields][3]');
-    var rawMsg = value(form, 'wpforms[fields][2]');
-    var parts = [];
-    if (phone) parts.push('Phone: ' + phone);
-    if (service) parts.push('Service Requested: ' + service);
-    if (rawMsg) parts.push('\n' + rawMsg);
-    var finalMessage = parts.join('\n') || 'Consultation request from website form.';
-    var finalSubject = rawSubject || (service ? 'Consultation Request: ' + service : 'Appointment Request');
+    var fields = form.matches('.so-form') ? consultFields(form) : contactFields(form);
 
     startProof().then(afterMinimumTime).then(function (solved) {
       return fetch('/api/contact/', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          firstName: value(form, 'wpforms[fields][0][first]'),
-          lastName: value(form, 'wpforms[fields][0][last]'),
-          email: value(form, 'wpforms[fields][1]'),
-          subject: finalSubject,
-          message: finalMessage,
-          honeypot: honeypot(form),
+          firstName: fields.firstName,
+          lastName: fields.lastName,
+          email: fields.email,
+          subject: fields.subject,
+          message: fields.message,
+          honeypot: fields.honeypot,
           decoy: decoyFilled(form),
           proof: solved,
           telemetry: {
@@ -249,13 +276,13 @@
   // up mid-click, so the click misses. Keep focus in place until the click is done.
   document.addEventListener('mousedown', function (event) {
     trackEvent(event);
-    if (event.target.closest && event.target.closest('.wpforms-form [type=submit]')) event.preventDefault();
+    if (event.target.closest && event.target.closest('.wpforms-form [type=submit], .so-form [type=submit]')) event.preventDefault();
   });
 
   document.addEventListener('submit', function (event) {
     trackEvent(event);
     var form = event.target;
-    if (!form.matches('.wpforms-form, #ast-commentform')) return;
+    if (!form.matches('.wpforms-form, .so-form, #ast-commentform')) return;
     event.preventDefault();
     event.stopImmediatePropagation();
 
@@ -263,7 +290,7 @@
     var $ = window.jQuery;
     if ($ && $.fn.valid && !$(form).valid()) return;
 
-    if (form.matches('.wpforms-form')) sendContact(form);
+    if (form.matches('.wpforms-form, .so-form')) sendContact(form);
     else showNotice(form, NOT_CONNECTED);
   }, true);
 })();

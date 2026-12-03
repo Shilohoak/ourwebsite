@@ -360,96 +360,91 @@ textarea:focus-visible,
 }
 
 
-/* ---- Healthcare & HIPAA Compliance Notices ---- */
+/* ---- Consultation form (scripts/consult-form.mjs) ---- */
 
-.site-hipaa-notice {
-  margin: 18px 0 14px;
-  padding: 14px 16px;
-  background-color: #faf8f5;
-  border: 1px solid #dcd3c4;
-  border-left: 4px solid #3e5e49;
-  border-radius: 6px;
-  font-size: 13px;
-  line-height: 1.55;
-  color: #434856;
-}
-
-.site-hipaa-notice p {
-  margin: 0 0 8px !important;
-}
-
-.site-hipaa-notice p:last-child {
-  margin-bottom: 0 !important;
-}
-
-.site-hipaa-notice a {
-  color: #3e5e49 !important;
-  font-weight: 700 !important;
-  text-decoration: underline !important;
-}
-
-.site-crisis-tag {
-  display: inline-block;
-  padding: 2px 7px;
-  margin-right: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #fff;
-  background-color: #b91c1c;
-  border-radius: 3px;
-}
-
-.site-phi-tag {
-  display: inline-block;
-  padding: 2px 7px;
-  margin-right: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #fff;
-  background-color: #3e5e49;
-  border-radius: 3px;
-}
-
-.site-assessment-disclaimer {
-  max-width: 860px;
-  margin: 20px auto 30px;
-  padding: 18px 22px;
-  background-color: #faf8f5;
-  border: 1px solid #dcd3c4;
-  border-left: 5px solid #3e5e49;
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 1.6;
-  color: #434856;
+.so-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 24px;
+  background: #fff;
+  color: #2b303c;
   text-align: left;
 }
 
-.site-assessment-disclaimer a {
-  color: #3e5e49;
-  font-weight: 700;
-  text-decoration: underline;
+.so-form p,
+.so-form fieldset {
+  margin: 0;
 }
 
-.site-footer-crisis {
+.so-form .so-wide {
+  grid-column: 1 / -1;
+}
+
+.so-form .so-field label,
+.so-form legend {
+  display: block;
+  padding: 0;
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.so-form .so-field input,
+.so-form textarea {
   width: 100%;
-  max-width: 1200px;
-  margin: 16px auto 0;
-  padding: 12px 16px;
-  background-color: rgba(62, 94, 73, 0.06);
-  border: 1px solid rgba(62, 94, 73, 0.18);
-  border-radius: 6px;
-  font-size: 12px;
-  line-height: 1.5;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  font-size: 16px;
   color: #2b303c;
-  text-align: center;
+  background: #fafafa;
+  border: 1px solid #8a8f98;
+  border-radius: 4px;
 }
 
-.site-footer-crisis a {
-  color: #3e5e49;
+.so-form fieldset {
+  padding: 0;
+  border: 0;
+}
+
+.so-form .so-services label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 49%;
+  padding: 4px 8px 4px 0;
+  box-sizing: border-box;
+  font-size: 15px;
+}
+
+.so-form button[type='submit'] {
+  padding: 12px 28px;
+  font-size: 16px;
   font-weight: 700;
-  text-decoration: underline;
+  color: #fff;
+  background: #3e5e49;
+  border: 0;
+  border-radius: 40px;
+  cursor: pointer;
+}
+
+.so-form button[type='submit']:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.so-form .site-form-notice {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 600px) {
+  .so-form {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+
+  .so-form .so-services label {
+    width: 100%;
+  }
 }

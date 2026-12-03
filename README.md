@@ -40,8 +40,9 @@ npx next dev -p 3100
 ## Contact form
 
 Copy `.env.example` to `.env.local` and fill it in, or set the same variables on your host. In production
-the form refuses to send without `SMTP_HOST` and `SMTP_PASS`. Only the Contact page form is connected;
-the consultation and comment forms tell visitors they are not connected and give the phone number.
+the form refuses to send without a Resend API key (`SMTP_PASS`, or `RESEND_API_KEY`). The Contact page form
+and the consultation form (home and free consultation pages, markup in `scripts/consult-form.mjs`) are
+connected; comment forms tell visitors they are not and give the phone number.
 
 Bots are stopped without a captcha: a hidden trap field, a minimum fill-in time, a signed proof-of-work the
 browser solves silently, a same-origin check and a rate limit. See `lib/contact-mail.mjs`. The rate limit and

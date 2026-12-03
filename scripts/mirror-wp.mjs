@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { SITE_PAGES } from '../lib/site-pages.mjs';
+import { replaceConsultForm } from './consult-form.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'https://shilohoak.health';
@@ -210,39 +211,6 @@ function removeDeadDomain(html) {
     .replace(/https?:\/\/shilohoak\.org\//g, '/');
 }
 
-const HIPAA_FORM_NOTICE = `<div class="site-hipaa-notice" role="note" aria-label="Confidentiality and emergency notice">
-<p><span class="site-crisis-tag">Emergency Notice</span> <strong>Not for Crisis Care:</strong> This website and form are not monitored 24/7. If you or someone you know is experiencing suicidal thoughts, self-harm, severe psychiatric distress, or a medical emergency, please call or text <strong><a href="tel:988">988</a></strong> to reach the <strong>Suicide &amp; Crisis Lifeline</strong> (24/7 nationwide), call <strong><a href="tel:911">911</a></strong>, or go to the nearest emergency room immediately.</p>
-<p><span class="site-phi-tag">HIPAA Notice</span> <strong>Confidentiality Warning:</strong> This form is for general inquiries and non-urgent appointment scheduling requests only. To protect your privacy under federal HIPAA and state regulations, please do not submit confidential psychiatric history, clinical symptom details, or sensitive medical records through this public form. Established patients should communicate clinical information through our secure, HIPAA-compliant patient portal or by calling (210) 338-9701.</p>
-</div>`;
-
-const ASSESSMENT_DISCLAIMER = `<div class="site-assessment-disclaimer" role="note" aria-label="Clinical screening disclaimer">
-<p style="margin: 0 0 8px 0; font-weight: 700; color: #1b1f29; font-size: 15px;"><strong>Clinical Screening &amp; Educational Disclaimer:</strong></p>
-<p style="margin: 0 0 8px 0;">This self-assessment tool is an educational screening questionnaire designed to help you reflect on your mental wellness and determine whether professional psychiatric consultation may be helpful. It is <strong>NOT a diagnostic assessment, clinical psychiatric evaluation, or substitute for professional medical advice</strong>. Completing this questionnaire does not establish a clinician-patient relationship with Shiloh Oak Behavioral Health PLLC or Dr. Chinwe Ojiyi.</p>
-<p style="margin: 0; font-size: 12px; color: #5a6072;"><span class="site-crisis-tag">24/7 Crisis Help</span> If you are in crisis or experiencing thoughts of self-harm, please call or text <strong><a href="tel:988">988</a></strong> (Suicide &amp; Crisis Lifeline) or call <strong><a href="tel:911">911</a></strong> immediately.</p>
-</div>`;
-
-const FOOTER_CRISIS_NOTICE = `<div class="site-footer-crisis" role="note" aria-label="Crisis lifeline notice">
-<p style="margin: 0 0 4px 0;"><strong>24/7 Crisis Support:</strong> If you or a loved one is in distress or experiencing a mental health emergency, please call or text <strong><a href="tel:988">988</a></strong> for the free, confidential Suicide &amp; Crisis Lifeline (US nationwide). For medical emergencies, call <strong><a href="tel:911">911</a></strong>.</p>
-<p style="margin: 0; font-size: 11px; opacity: 0.85;">Shiloh Oak Behavioral Health PLLC &bull; Outpatient Psychiatric Practice Licensed in Texas &amp; New Mexico &bull; Adheres to federal HIPAA Privacy &amp; Security Rules and Texas Medical Records Privacy Act (HB 300).</p>
-</div>`;
-
-function addHealthCompliance(input, slug) {
-  let html = input;
-
-  // Add HIPAA & Crisis Notice before the submit container on all forms
-  html = html.replace(/(<div class="wpforms-submit-container"[^>]*>)/g, `${HIPAA_FORM_NOTICE}\n$1`);
-
-  // Add assessment disclaimer on personal assessment page
-  if (slug === 'personal-assessment') {
-    html = html.replace(/(<div data-tf-live="[^"]*"[^>]*><\/div>)/, `${ASSESSMENT_DISCLAIMER}\n$1`);
-  }
-
-  // Add 24/7 crisis banner to footer
-  html = html.replace(/(<div class="site-footer-below-section-1[^>]*>)/, `${FOOTER_CRISIS_NOTICE}\n$1`);
-
-  return html;
-}
-
 function transform(input, slug) {
   // Keep SEO identifiers pointing at the real domain.
   const held = [];
@@ -293,7 +261,7 @@ function transform(input, slug) {
   // Form backends live in WordPress; see public/site-forms.js.
   html = html.replace('</body>', '<script src="/site-forms.js" defer></script>\n<script src="/site-a11y.js" defer></script>\n</body>');
 
-  return addHealthCompliance(improveSeo(removeDeadDomain(html.replace(/@@HELD(\d+)@@/g, (_, i) => held[+i])), slug), slug);
+  return replaceConsultForm(improveSeo(removeDeadDomain(html.replace(/@@HELD(\d+)@@/g, (_, i) => held[+i])), slug));
 }
 
 // Download the fonts the site uses. Roboto is requested by Elementor but never used.

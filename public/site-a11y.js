@@ -70,7 +70,7 @@
 
   // Third-party frames arrive after load, some without a useful title.
   until(function () { return document.querySelector('#bit-assist-widget-iframe'); }, function (frame) {
-    frame.title = 'Contact options: call, free consultation, patient portal, Alma insurance';
+    frame.title = 'Contact options: call, free consultation, patient portal, schedule your visit';
   });
   until(function () { return document.querySelector('iframe[src*="typeform.com"]'); }, function (frame) {
     frame.title = 'Personal mental health assessment form';

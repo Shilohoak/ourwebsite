@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { ArrowUpRight, BarChart3, CalendarClock, Inbox, PenSquare } from 'lucide-react';
 import { requireAdmin } from '../../../../../lib/admin-auth';
 import { getSocial } from '../../../../../lib/brand';
@@ -9,7 +8,7 @@ export const metadata = { title: 'Social media' };
 const PLANNED = [
   { icon: PenSquare, title: 'Compose posts', text: 'Write once and adapt it for each network, with the brand kit and blog posts at hand.' },
   { icon: CalendarClock, title: 'Schedule & publish', text: 'Plan a content calendar and publish to connected accounts at the right time.' },
-  { icon: BarChart3, title: 'Performance', text: 'Reach, engagement and clicks back to the site, next to the Search Console data.' },
+  { icon: BarChart3, title: 'Performance', text: 'Reach, engagement and clicks back to the site, next to your website analytics.' },
   { icon: Inbox, title: 'Unified inbox', text: 'Comments and messages from every network in one place.' },
 ];
 
@@ -26,7 +25,7 @@ export default async function SocialPage() {
           <Badge tone="amber">Coming soon</Badge>
           <h2 className="mt-3 text-2xl font-semibold tracking-tight">Manage Shiloh Oak&apos;s social channels from here</h2>
           <p className="mt-2 text-[var(--ink-2)]">
-            Posting, scheduling and reporting are being built. Until then, keep the profile links up to date on the Assets page.
+            Posting, scheduling and reporting are being built.
           </p>
         </div>
         <ul className="mt-8 grid gap-3 sm:grid-cols-2">
@@ -42,7 +41,7 @@ export default async function SocialPage() {
         </ul>
       </Panel>
 
-      <SectionTitle aside={<Link href="/admin/assets/" className="text-sm font-medium underline">Edit profiles</Link>}>Profiles</SectionTitle>
+      <SectionTitle>Profiles</SectionTitle>
       <Panel>
         <ul>
           {profiles.map((p) => (

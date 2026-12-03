@@ -14,7 +14,6 @@ import {
   Newspaper,
   PanelLeftClose,
   PanelLeftOpen,
-  Search,
   Share2,
   X,
 } from 'lucide-react';
@@ -22,7 +21,6 @@ import { signOut } from '../member-dash/actions';
 
 const NAV = [
   { href: '/admin/', label: 'Overview', icon: LayoutGrid },
-  { href: '/admin/search-console/', label: 'Search Console', icon: Search },
   { href: '/admin/pages/', label: 'Pages', icon: Files },
   { href: '/admin/posts/', label: 'Posts', icon: Newspaper },
   { href: '/admin/clicks/', label: 'Clicks & CTAs', icon: MousePointerClick },

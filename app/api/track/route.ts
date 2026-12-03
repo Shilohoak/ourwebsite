@@ -28,6 +28,8 @@ export async function POST(request: Request) {
   const ua = request.headers.get('user-agent') ?? '';
   const origin = request.headers.get('origin');
   const host = request.headers.get('host');
+  // Local runs and preview deployments share the live database, so only the live site is counted.
+  if (process.env.NODE_ENV !== 'production' || process.env.VERCEL_ENV === 'preview') return new Response(null, { status: 204 });
   // Only accept beacons sent by pages on this site.
   if (!hasDatabase() || BOTS.test(ua) || !sameSite(origin, host)) {
     return new Response(null, { status: 204 });

@@ -29,7 +29,8 @@ const headers = {
   'cdn-cache-control': 'public, s-maxage=31536000, stale-while-revalidate=86400',
 };
 
-const TRACKER = '<script src="/site-track.js" defer></script>';
+// Our own click tracker, plus Vercel Web Analytics.
+const TRACKER = '<script src="/site-track.js" defer></script><script type="module" src="/analytics-init.mjs"></script>';
 
 function withTracker(html: string) {
   const at = html.lastIndexOf('</body>');

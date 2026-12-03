@@ -1,20 +1,18 @@
-import { Download, FileText } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { requireAdmin } from '../../../../../lib/admin-auth';
-import { FAVICONS, FONTS, LOGO_URL, SOCIAL_NETWORKS, getColors, getSocial, listAssets, storageConfigured } from '../../../../../lib/brand';
-import { Badge, Notice, PageHeader, Panel, SectionTitle, fmt } from '../../../_components/ui';
-import { CopyButton, SocialForm, UploadForm } from './AssetForms';
+import { FAVICONS, FONTS, LOGO_URL, getColors } from '../../../../../lib/brand';
+import { Badge, PageHeader, Panel, SectionTitle } from '../../../_components/ui';
+import { CopyButton } from './CopyButton';
 
 export const metadata = { title: 'Assets' };
 
-const size = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
-
 export default async function AssetsPage() {
   await requireAdmin();
-  const [colors, social, assets] = await Promise.all([getColors(), getSocial(), listAssets()]);
+  const colors = await getColors();
 
   return (
     <>
-      <PageHeader title="Assets" description="Shiloh Oak's brand kit: logo, favicons, colors, fonts, social profiles and uploaded files." />
+      <PageHeader title="Assets" description="Shiloh Oak's brand kit: logo, favicons, colors, and fonts." />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <Panel className="p-5 sm:p-6">
@@ -89,55 +87,6 @@ export default async function AssetsPage() {
           </Panel>
         ))}
       </div>
-
-      <SectionTitle>Social media profiles</SectionTitle>
-      <Panel className="p-5 sm:p-6">
-        <SocialForm initial={social} networks={SOCIAL_NETWORKS} />
-      </Panel>
-
-      <SectionTitle aside={<span className="text-sm text-[var(--ink-3)]">{assets.length} files</span>}>File library</SectionTitle>
-      {!storageConfigured() ? (
-        <Notice title="Object storage is not connected">
-          <p>
-            Set <code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code>, <code>AWS_ENDPOINT_URL_S3</code> and <code>AWS_REGION</code> (from <code>neon env pull</code>) to upload files.
-          </p>
-        </Notice>
-      ) : (
-        <Panel className="p-5 sm:p-6">
-          <UploadForm />
-          {assets.length > 0 && (
-            <ul className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {assets.map((a) => (
-                <li key={a.id} className="overflow-hidden rounded-md border border-[var(--line)]">
-                  <div className="flex h-32 items-center justify-center bg-[repeating-conic-gradient(#f4f4f5_0%_25%,#fff_0%_50%)] bg-[length:16px_16px] p-3">
-                    {a.content_type.startsWith('image/') ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={`/admin/asset-file/${a.id}/`} alt={a.name} className="max-h-full max-w-full object-contain" loading="lazy" />
-                    ) : (
-                      <FileText size={36} className="text-[var(--ink-3)]" aria-hidden />
-                    )}
-                  </div>
-                  <div className="space-y-1 p-3">
-                    <div className="truncate text-sm font-medium" title={a.name}>
-                      {a.name}
-                    </div>
-                    <div className="flex items-center justify-between gap-2 text-xs text-[var(--ink-3)]">
-                      <span className="capitalize">
-                        {a.kind} · {size(a.size_bytes)} · {fmt.date(a.created_at)}
-                      </span>
-                      <span className="flex items-center">
-                        <a href={`/admin/asset-file/${a.id}/?download=1`} title="Download" className="rounded p-1.5 text-[var(--ink-2)] hover:bg-zinc-100">
-                          <Download size={15} aria-label={`Download ${a.name}`} />
-                        </a>
-                      </span>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
-      )}
     </>
   );
 }

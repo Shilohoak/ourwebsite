@@ -56,13 +56,14 @@ Accounts live in the `admin_users` table (scrypt-hashed passwords). To add an ad
 
 The dashboard at `/admin/` has:
 
-- **Overview** and **Search Console**: Google search clicks, impressions, CTR, position, top queries and pages.
-  Needs the `GSC_*` variables in `.env.example`.
+- **Overview**: visitors and page views from Vercel Web Analytics, clicks and CTA clicks from the site's own
+  tracking, and the top pages. Turn on Web Analytics for the project in Vercel and set `VERCEL_ACCESS_TOKEN`
+  (see `.env.example`).
 - **Pages**: every page on the site with views and CTA clicks, each with a link that opens it in a new tab.
 - **Posts**: create, edit and delete blog posts. Saving refreshes the cached post page, the blog listings and the sitemap.
 - **Clicks & CTAs**: page views and every click per page, from `public/site-track.js`. Clicks on booking,
   consultation, contact, phone, email links and form submits count as CTAs. No cookies or personal data are stored.
-- **Assets**: logo, favicons, brand colors, fonts, social profiles and a file library stored in Neon Object Storage.
+- **Assets**: logo, favicons, brand colors, and fonts.
 - **Social media**: placeholder for upcoming social media management.
 
 Data lives in the Neon project linked in `.neon` (`neon link`). Set up a database from scratch with

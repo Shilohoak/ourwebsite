@@ -69,3 +69,17 @@ Data lives in the Neon project linked in `.neon` (`neon link`). Set up a databas
 `node --env-file=.env.local scripts/db-migrate.mjs`. `scripts/import-posts.mjs` was the one-time move of the posts
 from `site-html/` into Neon. Check the admin with `node --env-file=.env.local scripts/verify-admin.mjs`, and the
 post publish flow against a production build with `scripts/verify-post-flow.mjs`.
+
+## Security and bot protection
+
+In the code: security headers (`next.config.js`), rate limits on sign-in and click tracking (`lib/rate-limit.ts`),
+the contact form's bot checks, and firewall rules in `vercel.json` that block hacking probes and scripted posts.
+
+Set in the Vercel dashboard (they cannot live in the code):
+
+1. Firewall > Rules: turn on **Bot Protection** (start with Log, switch to Challenge after checking the log).
+2. Firewall > Rules: set **AI Bots** to Deny if AI crawlers should not read the site.
+3. Firewall > Rules: add one rate limit rule, path starts with `/api`, 60 requests per 60 seconds per IP.
+4. Usage > enable usage notifications, and turn on two-factor sign-in for Vercel and GitHub.
+
+During an attack, turn on **Attack Challenge Mode** in the Firewall tab.

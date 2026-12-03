@@ -1,4 +1,33 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs"
+  "framework": "nextjs",
+  "routes": [
+    {
+      "src": "^/(?!wp-admin/admin-ajax\\.php).*\\.(php|phtml|asp|aspx|jsp|cgi)/?$",
+      "mitigate": {
+        "action": "deny"
+      }
+    },
+    {
+      "src": "^/(.*/)?\\.(env|git|aws|ssh|svn)([./].*)?$",
+      "mitigate": {
+        "action": "deny"
+      }
+    },
+    {
+      "src": "^/api/(contact|track)(/.*)?$",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": {
+            "re": ".*([Cc]url|[Ww]get|python-requests|aiohttp|[Ss]crapy|Go-http-client|libwww-perl).*"
+          }
+        }
+      ],
+      "mitigate": {
+        "action": "deny"
+      }
+    }
+  ]
 }

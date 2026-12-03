@@ -163,8 +163,31 @@ function setMeta(html: string, attr: 'name' | 'property', key: string, value: st
   return html.replace(re, () => `<meta ${attr}="${key}" content="${escapeHtml(value)}" />`);
 }
 
+const COMMON_WORDS = new Set(['10', 'and', 'the', 'to', 'in', 'of', 'a', 'for', 'how', 'what', 'vs', 'is', 'when', 'best', 'texas', 'new', 'mexico', 'care', 'mental', 'health']);
+const topics = (slug: string) => slug.split('-').filter((word) => !COMMON_WORDS.has(word));
+
+// Links between posts, so search engines and readers can move from one article to another.
+// Up to two posts on the same topic, plus the posts that follow this one in the list (wrapping round),
+// which guarantees that every post is linked from some other post.
+export function relatedPosts(post: Post, others: PostSummary[], count = 4) {
+  const at = others.findIndex((p) => p.slug === post.slug);
+  const ring = [...others.slice(at + 1), ...others.slice(0, Math.max(at, 0))].filter((p) => p.slug !== post.slug);
+  const words = new Set(topics(post.slug));
+  const shared = (p: PostSummary) => topics(p.slug).filter((word) => words.has(word)).length;
+  const sameTopic = ring.filter((p) => shared(p) > 0).sort((a, b) => shared(b) - shared(a)).slice(0, 2);
+  return [...new Set([...ring.slice(0, count - sameTopic.length), ...sameTopic, ...ring])].slice(0, count);
+}
+
+function relatedHtml(post: Post, others: PostSummary[]) {
+  const links = relatedPosts(post, others)
+    .map((p) => `<li><a href="/${p.slug}/">${escapeHtml(p.title)}</a></li>`)
+    .join('');
+  return links ? `<nav class="site-related" aria-labelledby="site-related-title"><h2 id="site-related-title">Related articles</h2><ul>${links}</ul></nav>\n\t` : '';
+}
+
 // Fills the post template with one post. Every replacement uses a function so "$" in post text stays literal.
-export async function renderPost(post: Post) {
+// `others` is the list of published posts, used for the related links.
+export async function renderPost(post: Post, others: PostSummary[] = []) {
   let html = (await template()).split(`/${TEMPLATE_SLUG}/`).join(`/${post.slug}/`);
   const title = escapeHtml(post.title);
   const full = `${post.title} - Shiloh Oak`;
@@ -199,7 +222,7 @@ export async function renderPost(post: Post) {
   );
   html = html.replace(
     /<div class="entry-content clear"\s+itemprop="text"\s*>[\s\S]*?<\/div><!-- \.entry-content \.clear -->/i,
-    () => `<div class="entry-content clear"\n\titemprop="text"\t>\n\n\t\t${post.content.trim()}\n\n\t</div><!-- .entry-content .clear -->`,
+    () => `<div class="entry-content clear"\n\titemprop="text"\t>\n\n\t\t${post.content.trim()}\n\n\t${relatedHtml(post, others)}</div><!-- .entry-content .clear -->`,
   );
   return html;
 }

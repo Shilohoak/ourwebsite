@@ -1,10 +1,10 @@
 import { STATIC_PAGES } from '../../lib/site-pages.mjs';
-import { SITE_ORIGIN, listPosts } from '../../lib/posts';
+import { LISTING_PAGES, SITE_ORIGIN, listPosts } from '../../lib/posts';
 
 // Rebuilt when a post changes (see lib/revalidate-site.ts).
 export const dynamic = 'force-static';
 
-type Entry = { loc: string; lastmod: string; changefreq: string; priority: string };
+type Entry = { loc: string; lastmod?: string; changefreq: string; priority: string };
 
 export async function GET() {
   const posts = await listPosts({ publishedOnly: true }).catch(() => []);
@@ -12,7 +12,8 @@ export async function GET() {
   const entries: Entry[] = [
     ...STATIC_PAGES.filter((p) => p.sitemap !== false).map((p) => ({
       loc: `${SITE_ORIGIN}/${p.slug ? `${p.slug}/` : ''}`,
-      lastmod: newest.slice(0, 10),
+      // Only the blog listings change when a post does; claiming it for other pages makes Google distrust lastmod.
+      lastmod: LISTING_PAGES.includes(p.slug) ? newest.slice(0, 10) : undefined,
       changefreq: p.changefreq ?? 'monthly',
       priority: p.priority ?? '0.5',
     })),
@@ -28,7 +29,7 @@ export async function GET() {
     entries
       .map(
         (e) =>
-          `  <url>\n    <loc>${e.loc}</loc>\n    <lastmod>${e.lastmod}</lastmod>\n    <changefreq>${e.changefreq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`,
+          `  <url>\n    <loc>${e.loc}</loc>${e.lastmod ? `\n    <lastmod>${e.lastmod}</lastmod>` : ''}\n    <changefreq>${e.changefreq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`,
       )
       .join('\n') +
     '\n</urlset>\n';

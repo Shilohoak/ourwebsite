@@ -1,0 +1,685 @@
+/* Homepage 2 (site-html/home-2.html), in the site's green, cream and peach with Rufina and Source Sans. */
+.so-home {
+  --green: #3e5e49;
+  --green-dark: #2d4535;
+  --ink: #1b1f29;
+  --body: #434856;
+  --cream: #f4eee7;
+  --mint: #eafdf0;
+  --peach: #ffbc7d;
+  --peach-soft: #fff0e2;
+  --radius: 18px;
+  background: #fff;
+  color: var(--body);
+  font-family: 'Source Sans Pro', system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  overflow-x: clip;
+}
+
+.so-home *,
+.so-home *::before,
+.so-home *::after {
+  box-sizing: border-box;
+}
+
+.so-home section {
+  padding: clamp(3rem, 7vw, 6rem) 0;
+  scroll-margin-top: 90px;
+}
+
+.so-home .so-wrap {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 3vw, 44px);
+}
+
+.so-home h1,
+.so-home h2,
+.so-home h3 {
+  margin: 0;
+  color: var(--ink);
+  font-family: 'Rufina', Georgia, serif;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+.so-home h1 { font-size: clamp(2.1rem, 4.2vw, 3.2rem); line-height: 1.2; text-wrap: pretty; }
+.so-home h2 { font-size: clamp(2.2rem, 3.9vw, 3.5rem); line-height: 1.15; text-wrap: balance; }
+.so-home h3 { font-size: clamp(1.3rem, 2.2vw, 1.65rem); line-height: 1.3; }
+
+.so-home p { margin: 1rem 0 0; }
+
+.so-home img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+.so-home .so-eyebrow {
+  margin: 0 0 0.75rem;
+  color: var(--green);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.so-home a.so-btn {
+  display: inline-block;
+  margin-top: 1.75rem;
+  padding: 0.85rem 1.6rem;
+  border: 2px solid var(--green);
+  border-radius: 999px;
+  background: var(--green);
+  color: #fff;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background-color 0.2s;
+}
+
+.so-home a.so-btn:hover { background: var(--green-dark); color: #fff; }
+
+.so-home a.so-link {
+  color: var(--green);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* Decorations */
+
+/* Two columns */
+.so-home .so-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: center;
+}
+
+.so-home .so-photo { margin: 0; aspect-ratio: 4 / 5; }
+.so-home h2 + .so-split { margin-top: 2.25rem; }
+
+/* Header over the hero photo: logo left, small links centred, portal button right */
+.so-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  font-family: 'Montserrat', sans-serif;
+}
+.so-header *, .so-header *::before, .so-header *::after { box-sizing: border-box; }
+.so-header .so-nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 22px clamp(20px, 3vw, 44px);
+}
+.so-header ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.so-header li { margin: 0; }
+.so-header a { color: #fff; font-size: 0.76rem; font-weight: 600; letter-spacing: 0.08em; text-decoration: none; text-transform: uppercase; white-space: nowrap; }
+.so-header .so-nav-links { grid-column: 2; gap: 2rem; }
+.so-header ul a:hover { text-decoration: underline; text-underline-offset: 6px; }
+.so-header .so-logo { grid-column: 1; justify-self: start; display: block; }
+.so-header .so-logo img { display: block; width: 180px; height: auto; filter: brightness(0) invert(1); }
+.so-header .so-nav-right { grid-column: 3; display: flex; gap: 1rem; align-items: center; justify-content: flex-end; }
+.so-header .so-phone { display: inline-flex; padding: 6px; }
+.so-header a.so-pill { padding: 0.65rem 1.25rem; border: 1px solid #fff; border-radius: 999px; background: transparent; color: #fff; }
+.so-header a.so-pill:hover { background: rgba(255, 255, 255, 0.14); }
+.so-header .so-menu { display: none; grid-column: 3; justify-self: end; position: relative; }
+.so-header summary { display: grid; gap: 5px; padding: 10px 6px; list-style: none; cursor: pointer; border: 0; background: none; }
+.so-header summary::-webkit-details-marker { display: none; }
+.so-header summary::after { content: none; }
+.so-header summary span { display: block; width: 24px; height: 2px; background: #fff; }
+.so-header details.so-menu { border: 0; border-radius: 0; background: none; }
+.so-header .so-menu ul {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  min-width: 270px;
+  padding: 0.5rem 0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+}
+.so-header .so-menu ul a { display: block; padding: 0.7rem 1.25rem; color: #1b1f29; }
+
+@media (max-width: 1199px) {
+  .so-header .so-nav-links, .so-header .so-nav-right { display: none; }
+  .so-header .so-nav { grid-template-columns: auto 1fr auto; }
+  .so-header .so-logo img { width: 160px; }
+  .so-header .so-menu { display: block; }
+}
+
+/* Hero: full-width photo, headline and buttons top left, checks and provider card along the bottom */
+.so-home .so-hero {
+  position: relative;
+  display: flex;
+  min-height: clamp(640px, 100vh, 880px);
+  padding: 0;
+  background: #1d2b22;
+  color: #fff;
+}
+.so-home img.so-hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: 55% 30%;
+}
+.so-home .so-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(20, 34, 26, 0.82) 0%, rgba(20, 34, 26, 0.4) 45%, rgba(20, 34, 26, 0) 68%),
+    linear-gradient(0deg, rgba(16, 28, 21, 0.85) 0%, rgba(16, 28, 21, 0.3) 32%, rgba(16, 28, 21, 0) 50%),
+    linear-gradient(180deg, rgba(16, 28, 21, 0.6) 0%, rgba(16, 28, 21, 0) 22%);
+}
+.so-home .so-hero-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2.5rem;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 130px clamp(20px, 3vw, 44px) 6.25rem;
+}
+.so-home .so-hero-top { max-width: 840px; }
+.so-home .so-hero h1 { color: #fff; font-size: clamp(2.3rem, 3.9vw, 3.5rem); line-height: 1.15; }
+.so-home .so-hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+.so-home .so-hero-actions a.so-btn { margin: 0; padding: 0.75rem 1.35rem; font-size: 0.76rem; }
+.so-home a.so-btn.so-btn-peach { border-color: #ffbc7d; background: #ffbc7d; color: #1b1f29; }
+.so-home a.so-btn.so-btn-ghost { border-color: rgba(255, 255, 255, 0.65); background: transparent; color: #fff; }
+.so-home a.so-btn.so-btn-peach:hover,
+.so-home a.so-btn.so-btn-ghost:hover { border-color: #fff; background: #fff; color: #1b1f29; }
+
+/* Right padding keeps the card clear of the floating contact buttons. */
+.so-home .so-hero-bottom { display: flex; gap: 2rem; align-items: flex-end; justify-content: space-between; padding-right: 90px; }
+.so-home .so-checks { display: grid; gap: 0.7rem; margin: 0; padding: 0; list-style: none; font-size: 1rem; }
+.so-home .so-checks li { display: flex; gap: 0.65rem; align-items: center; margin: 0; line-height: 1.45; }
+.so-home .so-checks svg { flex: none; color: #ffbc7d; }
+.so-home a.so-glass {
+  display: flex;
+  flex: none;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.85rem 1.5rem 0.85rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #fff;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.so-home a.so-glass:hover { background: rgba(255, 255, 255, 0.24); color: #fff; }
+.so-home .so-glass img { width: 76px; height: 76px; border-radius: 12px; }
+.so-home .so-glass strong { display: block; font-family: 'Rufina', Georgia, serif; font-size: 1.15rem; }
+.so-home .so-glass-tag {
+  display: table;
+  margin-bottom: 0.35rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #2d4535;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.55rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Dark "About" band under the hero */
+.so-home .so-intro { background: var(--green); color: #fff; }
+.so-home .so-intro-text { margin: 0; font-family: 'Rufina', Georgia, serif; font-size: clamp(1.9rem, 4.1vw, 3.3rem); line-height: 1.32; text-wrap: pretty; }
+.so-home .so-intro-text img { display: inline-block; width: 1.75em; height: 0.82em; margin: 0 0.04em; border-radius: 999px; object-fit: cover; vertical-align: -0.08em; }
+.so-home .so-insurers-label { margin: 3rem 0 0; color: rgba(255, 255, 255, 0.85); font-family: 'Montserrat', sans-serif; font-size: 0.76rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+/* Insurer logos scrolling sideways; pauses on hover. */
+.so-home .so-insurers {
+  margin-top: 1rem;
+  overflow: hidden;
+}
+.so-home .so-insurers-track { display: flex; width: max-content; animation: so-scroll 50s linear infinite; }
+.so-home .so-insurers:hover .so-insurers-track { animation-play-state: paused; }
+.so-home .so-insurers ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.so-home .so-insurers li {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 170px;
+  height: 72px;
+  margin: 0 0.9rem 0 0;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: #fff;
+}
+.so-home .so-insurers img { width: auto; height: auto; max-width: 118px; max-height: 42px; border-radius: 0; object-fit: contain; }
+@media (max-width: 900px) {
+  .so-home .so-insurers-label { margin-top: 2rem; }
+  .so-home .so-insurers { margin: 0.85rem 20px 0; }
+  .so-home .so-insurers li { width: 104px; height: 46px; margin-right: 0.5rem; padding: 7px 10px; border-radius: 8px; }
+  .so-home .so-insurers img { max-width: 80px; max-height: 28px; }
+}
+@keyframes so-scroll { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .so-home .so-insurers-track { width: auto; animation: none; }
+  .so-home .so-insurers ul { flex-wrap: wrap; justify-content: center; gap: 0.9rem 0; }
+  .so-home .so-insurers ul[aria-hidden] { display: none; }
+}
+
+@media (max-width: 900px) {
+  .so-home .so-hero-bottom { flex-direction: column; align-items: flex-start; gap: 1.5rem; padding-right: 0; }
+}
+@media (max-width: 700px) {
+  .so-home .so-hero { min-height: max(700px, 100svh); }
+  .so-home img.so-hero-photo { object-position: 60% 20%; }
+  .so-home .so-hero h1 br { display: none; }
+  .so-home .so-hero-inner { padding-top: 105px; padding-bottom: 5.5rem; }
+  .so-home .so-checks { font-size: 0.94rem; }
+}
+
+/* "Is this how you've felt?": headline row, then a photo beside four numbered cards */
+.so-home .so-feel-head { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-end; justify-content: space-between; }
+.so-home .so-feel-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 3.5rem); align-items: start; margin-top: 2.5rem; }
+.so-home .so-feel-photo { position: relative; margin: 0; aspect-ratio: 4 / 3; }
+.so-home .so-feel-photo img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 40px; object-fit: cover; object-position: 76% 50%; }
+/* Accordion: tall rounded cards that tuck over one another; the open one is tinted. */
+.so-home .so-feel { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.so-home .so-feel li { position: relative; margin: 0; }
+.so-home .so-feel li + li { margin-top: -2rem; }
+.so-home .so-feel details { margin: 0; padding: 0 0 2rem; overflow: hidden; border: 1px solid #dde7e0; border-radius: 40px; background: #fff; transition: background-color 0.25s; }
+.so-home .so-feel li:last-child details { padding-bottom: 0; }
+.so-home .so-feel summary {
+  display: flex;
+  justify-content: flex-start;
+  gap: 1.5rem;
+  align-items: baseline;
+  margin: 0;
+  padding: 2.1rem clamp(1.4rem, 3vw, 2.75rem);
+  border: 0;
+  background: none;
+  list-style: none;
+  cursor: pointer;
+}
+.so-home .so-feel summary::-webkit-details-marker { display: none; }
+.so-home .so-feel details[open] summary { padding-bottom: 0; }
+.so-home .so-feel details summary::after,
+.so-home .so-feel details[open] summary::after { content: none; }
+.so-home .so-feel summary:focus-visible { outline: 2px solid #3e5e49; outline-offset: -6px; border-radius: 40px; }
+.so-home .so-card-num { flex: none; min-width: 0.8em; color: #2d4535; font-size: clamp(1.15rem, 1.7vw, 1.55rem); }
+.so-home .so-feel h3 { margin: 0; color: #2d4535; font-size: clamp(1.15rem, 1.7vw, 1.55rem); font-weight: 400; line-height: 1.35; text-align: left; text-wrap: pretty; }
+.so-home .so-feel details p { margin: 0; padding: 0.75rem clamp(1.4rem, 3vw, 2.75rem) 2rem; color: #2d4535; font-size: 1.25rem; line-height: 1.6; }
+.so-home .so-feel details:not([open]):hover { background: #f6faf7; }
+.so-home .so-feel details[open] { border-color: #dcefe2; background: #dcefe2; }
+
+@media (max-width: 1100px) {
+  .so-home .so-feel-grid { grid-template-columns: minmax(0, 1fr); }
+  .so-home .so-feel-photo { aspect-ratio: 3 / 2; }
+}
+@media (max-width: 600px) {
+  .so-home .so-feel-head h2 br { display: none; }
+  .so-home .so-feel-grid { margin-top: 1.75rem; }
+  .so-home .so-feel-photo img,
+  .so-home .so-feel details,
+  .so-home .so-feel summary:focus-visible { border-radius: 28px; }
+  .so-home .so-feel summary { gap: 1rem; padding-top: 1.5rem; padding-bottom: 1.5rem; }
+}
+
+/* "Your struggles are real": centred under the photo */
+.so-home .so-band-card { margin: 2rem 0 0; text-align: left; }
+.so-home .so-band-card h2 { font-size: clamp(1.15rem, 1.6vw, 1.45rem); line-height: 1.4; text-wrap: pretty; }
+
+/* Common concerns */
+.so-home .so-concerns-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 5vw, 4rem);
+  align-items: center;
+}
+/* Condition cards: arched photo bottom left, title in a white box. */
+.so-home .so-conds { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1rem, 2vw, 1.75rem); margin: 2.25rem 0 0; padding: 0; list-style: none; }
+.so-home .so-conds li { position: relative; display: grid; grid-template-columns: clamp(150px, 30%, 360px) minmax(0, 1fr); column-gap: clamp(0.75rem, 1.6vw, 1.5rem); margin: 0; padding: clamp(1.5rem, 3vw, 3rem) clamp(1rem, 2.4vw, 2.5rem) 0; overflow: hidden; border-radius: 32px; background: linear-gradient(180deg, #f9f6f2, #efe7dc); color: #2d4535; }
+.so-home .so-conds li:nth-child(even) { background: linear-gradient(180deg, #eef7f0, #d8ebdd); }
+.so-home .so-conds img.so-cond-photo { grid-column: 1; grid-row: 1; align-self: end; width: 100%; height: clamp(220px, 22vw, 310px); border-radius: 999px 999px 0 0; object-fit: cover; }
+.so-home .so-cond-text { grid-column: 2; grid-row: 1; align-self: end; margin-bottom: clamp(1rem, 2.4vw, 2.5rem); padding: clamp(1rem, 2vw, 2rem); border-radius: 24px; background: #fff; }
+.so-home .so-conds h3 { margin: 0 0 0.75rem; color: #2d4535; font-size: clamp(1.25rem, 2.1vw, 2rem); line-height: 1.25; text-align: left; overflow-wrap: break-word; }
+.so-home .so-conds p { margin: 0; font-size: 1.05rem; line-height: 1.55; }
+.so-home .so-conds a.so-cond-link { display: inline-flex; gap: 0.6rem; align-items: center; margin-top: 1.25rem; color: #2d4535; font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+.so-home .so-conds a.so-cond-link svg { flex: none; }
+/* The whole card opens the link. */
+.so-home .so-conds a.so-cond-link::after { content: ''; position: absolute; inset: 0; border-radius: 32px; }
+.so-home .so-conds li { transition: box-shadow 0.2s; }
+.so-home .so-conds li:hover { box-shadow: 0 14px 32px rgba(45, 69, 53, 0.16); }
+.so-home .so-conds a.so-cond-link:focus-visible { outline: none; }
+.so-home .so-conds a.so-cond-link:focus-visible::after { outline: 3px solid #3e5e49; outline-offset: -3px; }
+@media (max-width: 480px) {
+  .so-home .so-conds li { grid-template-columns: minmax(0, 1fr); padding: 1.5rem 1rem 0; }
+  .so-home .so-conds img.so-cond-photo { grid-column: 1; grid-row: 1; justify-self: center; width: 75%; height: 220px; }
+  .so-home .so-cond-text { grid-column: 1; grid-row: 2; margin: 0 0 1rem; }
+}
+
+/* Services */
+.so-home .so-center { max-width: 860px; margin: 0 auto; text-align: center; }
+.so-home .so-service {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+.so-home .so-center + .so-service { margin-top: 3rem; }
+.so-home .so-service-text {
+  position: relative;
+  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  border-radius: var(--radius);
+  background: var(--mint);
+}
+.so-home .so-service-meta {
+  margin: 0.4rem 0 0;
+  color: var(--ink);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.so-home .so-service figure { margin: 0; min-height: 260px; position: relative; }
+.so-home .so-service figure img { position: absolute; inset: 0; }
+.so-home .so-service-flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); }
+.so-home .so-service-flip .so-service-text { order: 2; background: var(--cream); }
+
+/* Process */
+.so-home .so-steps {
+  position: relative;
+  margin: 0;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border-radius: var(--radius);
+  background: var(--peach-soft);
+  list-style: none;
+  counter-reset: step;
+}
+.so-home .so-steps li { margin: 0; counter-increment: step; }
+.so-home .so-steps li + li { margin-top: 2rem; }
+.so-home .so-steps h3 {
+  color: var(--ink);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.84rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.so-home .so-steps h3::before { content: '0' counter(step) '. '; }
+.so-home .so-steps p { margin-top: 0.5rem; }
+
+/* FAQ */
+.so-home .so-faq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+  margin-top: 2rem;
+}
+.so-home .so-faq-col { display: grid; gap: 1rem; }
+.so-home details {
+  border: 1px solid #cfe5d6;
+  border-radius: 12px;
+  background: var(--mint);
+}
+.so-home summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  color: var(--ink);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.so-home summary::-webkit-details-marker { display: none; }
+.so-home summary::after { content: '+'; color: var(--green); font-size: 1.5rem; line-height: 1; }
+.so-home details[open] summary::after { content: '\2212'; }
+.so-home details p { margin: 0; padding: 0 1.25rem 1.15rem; }
+
+/* Closing call to action */
+.so-home .so-final .so-wide { margin: 0; }
+.so-home .so-final-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+  margin-top: 2.5rem;
+}
+.so-home .so-final-row > div { text-align: right; }
+.so-home .so-final-row a.so-btn { margin-top: 0; }
+
+@media (max-width: 900px) {
+  .so-home .so-split,
+  .so-home .so-band-card,
+  .so-home .so-concerns-head,
+  .so-home .so-faq-grid,
+  .so-home .so-final-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .so-home .so-wide { aspect-ratio: 4 / 3; }
+  .so-home .so-photo { aspect-ratio: 4 / 3; }
+  .so-home .so-photo.so-photo-portrait { aspect-ratio: 4 / 5; }
+  .so-home .so-photo-last { order: 2; }
+  .so-home .so-service,
+  .so-home .so-service-flip { grid-template-columns: minmax(0, 1fr); }
+  .so-home .so-service-flip .so-service-text { order: 0; }
+  .so-home .so-service figure { min-height: 0; aspect-ratio: 16 / 10; }
+  .so-home .so-final-row > div { text-align: left; }
+}
+
+/* Icons inside the booking and portal buttons */
+.so-home a.so-btn .so-ico,
+.so-header a .so-ico { display: inline-block; flex: none; width: 17px; height: 17px; margin-right: 0.5rem; vertical-align: -0.22em; }
+
+/* Tighter gap between the "felt recently" section and the founder section (same background). */
+.so-home section.so-feeling { padding-bottom: clamp(2.5rem, 4vw, 3.5rem); }
+.so-home section.so-feeling + section { padding-top: 0; }
+
+/* How we work: dark section, intro on the left, three expandable steps on the right. */
+.so-home section.so-how { background: transparent; color: var(--slate, #434856); }
+.so-home .so-how-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.25rem; }
+.so-home .so-how-intro { display: flex; flex-direction: column; align-items: flex-start; }
+.so-home .so-how h2 { color: var(--ink); }
+.so-home .so-how-intro > p:not(.so-eyebrow) { max-width: 34rem; }
+/* The steps themselves are styled by the .so-feel accordion; this is only their extra content. */
+.so-home .so-how-body { padding: 0.75rem clamp(1.4rem, 3vw, 2.75rem) 2rem; }
+.so-home .so-how .so-how-body p { padding: 0; }
+.so-home .so-how-body p a { color: #2d4535; text-decoration: underline; }
+.so-home .so-how-body a.so-btn { margin-top: 1.25rem; }
+
+/* Services section on brand green; the cards stay light. */
+.so-home section[aria-labelledby='so-services-title'] { background: var(--green); }
+.so-home section[aria-labelledby='so-services-title'] .so-center .so-eyebrow,
+.so-home section[aria-labelledby='so-services-title'] .so-center h2 { color: #fff; }
+
+/* FAQ: rounded white cards with a round plus button; the open one is tinted. */
+.so-home .so-faq details { overflow: hidden; border: 1px solid #dde7e0; border-radius: 24px; background: #fff; transition: background-color 0.25s, border-color 0.25s; }
+.so-home .so-faq details:not([open]):hover { border-color: var(--green); }
+.so-home .so-faq details[open] { border-color: #dcefe2; background: #dcefe2; }
+.so-home .so-faq summary { gap: 1.25rem; padding: 1.15rem 1.1rem 1.15rem 1.5rem; border: 0; background: none; color: #2d4535; line-height: 1.4; cursor: pointer; }
+.so-home .so-faq summary:focus-visible { outline: 2px solid var(--green); outline-offset: -4px; border-radius: 22px; }
+/* The plus is drawn with two bars so it can turn into a minus. */
+.so-home .so-faq details summary::after,
+.so-home .so-faq details[open] summary::after {
+  content: '';
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background:
+    linear-gradient(currentColor, currentColor) center / 14px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 14px no-repeat,
+    #eef4f0;
+  transition: background-color 0.25s;
+}
+.so-home .so-faq details[open] summary::after {
+  background: linear-gradient(#fff, #fff) center / 14px 2px no-repeat, var(--green);
+}
+.so-home .so-faq details p { margin: 0; padding: 0 1.5rem 1.4rem; color: #2d4535; line-height: 1.65; }
+.so-home .so-faq details[open] p { animation: so-faq-in 0.25s ease-out; }
+@keyframes so-faq-in { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .so-home .so-faq details[open] p { animation: none; }
+}
+
+/* Testimonials: large quote over a photo, one at a time. */
+.so-home section.so-quotes { position: relative; display: flex; align-items: flex-end; min-height: clamp(520px, 82vh, 760px); padding: 3rem 0 2.5rem; overflow: hidden; background: #1d2b22; color: #fff; }
+.so-home img.so-quotes-bg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
+.so-home .so-quotes::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(14, 24, 18, 0.55), rgba(14, 24, 18, 0.62) 45%, rgba(14, 24, 18, 0.88)); }
+.so-home .so-quotes .so-wrap { position: relative; z-index: 2; display: flex; flex-direction: column; align-self: stretch; width: 100%; }
+.so-home .so-quotes h2.so-eyebrow { margin: 0 0 auto; color: #fff; font-family: 'Montserrat', sans-serif; font-size: 0.76rem; font-weight: 600; letter-spacing: 0.1em; line-height: 1.5; text-transform: uppercase; }
+.so-home .so-quotes-track { display: flex; margin: 3rem 0 0; padding: 0; overflow-x: auto; list-style: none; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.so-home .so-quotes-track::-webkit-scrollbar { display: none; }
+.so-home .so-quotes-track:focus-visible { outline: 2px solid #ffbc7d; outline-offset: 4px; }
+.so-home .so-quotes-track li { display: flex; flex: 0 0 100%; align-items: flex-end; margin: 0; scroll-snap-align: start; }
+.so-home .so-quotes figure { max-width: 56rem; margin: 0; }
+.so-home .so-quotes blockquote { margin: 0; padding: 0; border: 0; font-style: normal; }
+.so-home .so-quotes blockquote p { margin: 0; color: rgba(255, 255, 255, 0.94); font-family: 'Rufina', Georgia, serif; font-size: clamp(1.4rem, 3.1vw, 2.7rem); font-weight: 400; line-height: 1.32; }
+.so-home .so-quotes figcaption { display: grid; margin-top: 1.75rem; text-align: left; }
+.so-home .so-quotes figcaption strong { font-size: 1.2rem; }
+.so-home .so-quotes figcaption span { color: rgba(255, 255, 255, 0.75); font-size: 0.95rem; }
+.so-home .so-quotes-controls { display: flex; gap: 0.6rem; align-items: center; margin-top: 2rem; }
+.so-home .so-quotes-controls[hidden] { display: none; }
+.so-home .so-quotes-controls button { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; margin: 0; padding: 0; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 50%; background: transparent; color: #fff; cursor: pointer; }
+.so-home .so-quotes-controls button:hover { background: #fff; color: #1d2b22; }
+.so-home .so-quotes-controls button:focus-visible { outline: 2px solid #ffbc7d; outline-offset: 3px; }
+
+/* Founder: heading and statement on the left; photo on the right; the rest full width below. */
+.so-home section.so-about,
+.so-home section.so-feeling + section.so-about { padding: clamp(3.5rem, 7vw, 6.5rem) 0; background: #fff; color: var(--ink); }
+.so-home .so-about .so-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); row-gap: 1.75rem; align-items: center; }
+.so-home .so-about-media { position: relative; }
+.so-home .so-about-more { grid-column: 1 / -1; }
+.so-home .so-about-more > p:first-child { margin-top: 0; }
+.so-home .so-about .so-photo.so-photo-portrait { aspect-ratio: 633 / 578; }
+.so-home .so-about .so-photo img { border-radius: 32px; }
+.so-home .so-about .so-eyebrow { margin-top: 0; color: var(--green); }
+.so-home .so-about h2 { color: var(--ink); }
+.so-home .so-about-more > p { color: #434856; font-size: 20px; line-height: 1.65; }
+.so-home .so-about p.so-about-lead { margin: 1.75rem 0 0; padding-top: 1.5rem; border-top: 1px solid rgba(45, 69, 53, 0.2); color: #2d4535; font-family: 'Rufina', Georgia, serif; font-size: clamp(1.3rem, 2vw, 1.7rem); line-height: 1.45; }
+/* Phones and small tablets: one column, photo straight after the heading. */
+@media (max-width: 900px) {
+  .so-home .so-about .so-split { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .so-home .so-about-main, .so-home .so-about-side, .so-home .so-about-more { display: contents; }
+  .so-home .so-about-main > .so-eyebrow, .so-home .so-about-main > h2 { order: 0; }
+  .so-home .so-about-media { order: 1; margin: 2rem 0 0; }
+  .so-home .so-about p.so-about-lead { order: 2; }
+  .so-home .so-about-more > p { order: 3; }
+  .so-home .so-about-more > p:first-child { margin-top: 1rem; }
+}
+/* Desktop founder: all the text on the left. The photo is only ever the real picture: no filled-in backdrop. */
+@media (min-width: 901px) {
+  .so-home .so-about .so-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; row-gap: 0; }
+  .so-home .so-about-main, .so-home .so-about-more { grid-column: 1; }
+  .so-home .so-about-main { grid-row: 1; align-self: end; }
+  .so-home .so-about-more { grid-row: 2; align-self: start; padding-top: 1.5rem; }
+  .so-home .so-about-side { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+}
+/* The portrait is never stretched or enlarged: the original is 633px wide. */
+.so-home .so-about-media { width: 100%; max-width: 633px; margin-left: auto; margin-right: auto; }
+.so-home .so-conds img.so-cond-photo[src$='condition-adhd.webp'] { object-position: 80% 50%; }
+/* The online-session photo is 462px wide: never show it larger. */
+.so-home figure.so-photo:has(img[src$='online-session-wave.webp']) { width: 100%; max-width: 462px; margin-left: auto; margin-right: auto; }
+/* What to expect: photo on the right. */
+.so-home .so-split > figure.so-photo-last { order: 2; }
+
+/* FAQ: heading beside the questions on wide screens, above them on narrow ones. */
+.so-home .so-faq .so-center { max-width: none; margin: 0; text-align: left; }
+.so-home .so-faq .so-center h2 { text-align: left; }
+@media (min-width: 901px) {
+  .so-home .so-faq > .so-wrap { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+  .so-home .so-faq-grid { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
+}
+
+/* About page */
+.so-header a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; }
+.so-home section.so-name { background: #fff; }
+.so-home .so-creds-lead { max-width: 46rem; font-size: 1.25rem; line-height: 1.6; }
+.so-home .so-creds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }
+.so-home .so-creds li { margin: 0; padding: 2rem clamp(1.4rem, 3vw, 2.75rem); border: 1px solid #dde7e0; border-radius: 32px; background: #fff; }
+.so-home .so-creds li:nth-child(1), .so-home .so-creds li:nth-child(4) { border-color: #dcefe2; background: #dcefe2; }
+.so-home .so-creds h3 { color: #2d4535; }
+.so-home .so-creds p { margin: 0.6rem 0 0; color: #2d4535; }
+@media (max-width: 700px) {
+  .so-home .so-creds { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Psychiatric Sessions page */
+.so-home .so-hero p.so-hero-sub { max-width: 36rem; margin: 1.25rem 0 0; color: #fff; font-size: 1.25rem; line-height: 1.55; }
+.so-home .so-goals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.so-home .so-goals li:nth-child(4), .so-home .so-goals li:nth-child(1) { border-color: #dcefe2; background: #dcefe2; }
+.so-home p.so-closing { margin: 2.75rem 0 0; color: #2d4535; font-family: 'Rufina', Georgia, serif; font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.35; }
+@media (max-width: 900px) {
+  .so-home .so-goals { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* About page: the two "our approach" paragraphs side by side. */
+.so-home .so-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 5vw, 4rem); }
+.so-home .so-two p { margin: 0; color: #2d4535; font-size: clamp(1.3rem, 2vw, 1.7rem); line-height: 1.5; }
+@media (max-width: 700px) { .so-home .so-two { grid-template-columns: minmax(0, 1fr); } }
+.so-home .so-about .so-creds { margin-top: 3rem; }
+
+/* Psychiatric Sessions: larger card text, and headings above the cards. */
+.so-home.so-sessions-page .so-conds p { font-size: 23px; }
+.so-home .so-concerns h2 + .so-conds { margin-top: 2.25rem; }
+
+/* The header on pages without a photo behind it: plain green, so it joins the green block below. */
+.so-header.so-header-solid { position: relative; background: #3e5e49; }
+/* On a blog post the header floats over the patterned title area. */
+body:has(.so-header:not(.so-header-solid) ~ .art-page) .art-head { padding-top: 130px; }
+
+/* One spacing between sections, on every page. Where a white section follows another white one,
+   the second adds no top padding, so the visible gap is the same as everywhere else. */
+.so-home { --so-space: clamp(3rem, 7vw, 6rem); }
+.so-home section:not(.so-hero),
+.so-home section.so-about,
+.so-home section.so-feeling,
+.so-home section.so-feeling + section.so-about,
+.so-home section.so-quotes { padding-top: var(--so-space); padding-bottom: var(--so-space); }
+.so-home :is(.so-feeling, .so-about, .so-concerns, .so-approach, .so-how, .so-name, .so-faq, section[aria-labelledby='so-expect-title'])
+  + :is(.so-feeling, .so-about, .so-concerns, .so-approach, .so-how, .so-name, .so-faq, section[aria-labelledby='so-expect-title']):is(section) { padding-top: 0; }
+.so-home section.so-feeling + section.so-about { padding-top: 0; }
+
+/* About page: the "Our name" texts are centred. */
+.so-home .so-name .so-split > div { text-align: center; }
+.so-home .so-name h2 { text-align: center; }
+/* Stacked layout: the photo follows the texts. */
+@media (max-width: 900px) { .so-home .so-name .so-split > figure { order: 2; } }
+/* About page: the founder paragraphs at 23px. */
+.so-home.so-about-page .so-about-more > p { font-size: 23px; }
+/* Desktop too: texts first, then the photo as a wide picture. */
+@media (min-width: 901px) {
+  .so-home .so-name .so-split { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+  .so-home .so-name .so-split > div { width: 100%; max-width: 52rem; margin: 0 auto; }
+  .so-home .so-name .so-split > figure { order: 2; aspect-ratio: 16 / 9; }
+  .so-home .so-name .so-split > figure img { object-position: 50% 65%; }
+}
+/* The "Our name" sentence stands in for a heading, so it is set smaller than one. */
+.so-home .so-name h2.so-statement { font-size: clamp(1.5rem, 2.6vw, 2.3rem); line-height: 1.4; text-wrap: pretty; }

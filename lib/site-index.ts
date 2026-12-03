@@ -1,7 +1,7 @@
 import 'server-only';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { STATIC_PAGES } from './site-pages.mjs';
+import { STATIC_PAGES, pageFileName } from './site-pages.mjs';
 import { LISTING_PAGES, listPosts } from './posts';
 import { decodeEntities } from './html-text';
 
@@ -17,7 +17,7 @@ export type SiteEntry = {
 const HTML_DIR = path.join(process.cwd(), 'site-html');
 
 async function titleOf(slug: string) {
-  const html = await fs.readFile(path.join(HTML_DIR, (slug.replace(/\//g, '__') || 'index') + '.html'), 'utf8').catch(() => '');
+  const html = await fs.readFile(path.join(HTML_DIR, pageFileName(slug)), 'utf8').catch(() => '');
   const title = decodeEntities(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? '').trim();
   return title.replace(/\s+[-–|]\s+Shiloh Oak$/i, '') || slug || 'Home';
 }

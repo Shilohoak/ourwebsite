@@ -1,0 +1,690 @@
+/* Single blog post layout and post cards (lib/post-layout.ts), in the site's green and fonts. */
+.art-page,
+.art-grid {
+  --art-green: #3e5e49;
+  --art-green-dark: #2d4535;
+  --art-ink: #1b1f29;
+  --art-body: #434856;
+  --art-muted: #6b7080;
+  --art-line: #e9e5df;
+  --art-soft: #f4eee7;
+  --art-display: 'Rufina', Georgia, serif;
+}
+
+.art-page {
+  background: #fff;
+  color: var(--art-ink);
+}
+
+.art-page * {
+  box-sizing: border-box;
+}
+
+.art-wrap {
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+/* Header */
+/* The same leaf pattern as the band above the footer. */
+.art-hero {
+  background: #3e5e49 url('/wp-content/uploads/2025/08/Frame-14.svg') center / cover;
+  color: #fff;
+}
+
+.art-head {
+  text-align: center;
+  padding-top: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.art-page a.art-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 1.5rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.art-page a.art-back:hover {
+  color: #fff;
+}
+
+.art-page h1.art-title {
+  max-width: 1100px;
+  margin: 0 auto;
+  color: #fff;
+  font-family: var(--art-display);
+  font-size: clamp(2.1rem, 5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.12;
+}
+
+.art-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: clamp(2rem, 5vw, 3rem);
+  padding-bottom: clamp(1.5rem, 3vw, 2rem);
+  text-align: left;
+}
+
+.art-meta-author,
+.art-author,
+.art-card-author {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.art-meta-author img,
+.art-author img,
+.art-card-author img {
+  flex: 0 0 auto;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.art-meta-author img {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.art-meta-author div,
+.art-author div,
+.art-card-author div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.art-meta-author strong,
+.art-page .art-meta-author a {
+  color: #fff;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.art-meta-author span {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.85rem;
+}
+
+.art-share {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.art-share a,
+.art-share button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  min-height: 0;
+}
+
+.art-share a:hover,
+.art-share button:hover,
+.art-share button:focus {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.art-share a:focus-visible,
+.art-share button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.art-share button.is-copied {
+  background: #16a34a;
+}
+
+.art-share-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* Cover photo */
+.art-cover {
+  margin: 0;
+}
+
+.art-cover img {
+  display: block;
+  width: 100%;
+  height: clamp(240px, 48vw, 640px);
+  object-fit: cover;
+}
+
+/* Contents list and text */
+.art-body {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 680px);
+  justify-content: center;
+  column-gap: clamp(2.5rem, 7vw, 6rem);
+  padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  padding-bottom: clamp(3rem, 7vw, 5.5rem);
+}
+
+.art-body-plain {
+  grid-template-columns: minmax(0, 680px);
+}
+
+.art-toc {
+  position: sticky;
+  top: 32px;
+  align-self: start;
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+}
+
+.art-toc-label {
+  display: block;
+  margin-bottom: 0.9rem;
+  color: var(--art-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.art-toc ol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.art-page .art-toc a {
+  color: var(--art-body);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.art-page .art-toc a:hover {
+  color: var(--art-green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.art-prose {
+  min-width: 0;
+  color: var(--art-body);
+  font-size: 1.1rem;
+  line-height: 1.75;
+  overflow-wrap: break-word;
+}
+
+.art-prose p {
+  margin: 0 0 1.25rem;
+}
+
+.art-prose > p:first-child {
+  color: var(--art-ink);
+  font-size: 1.2rem;
+  line-height: 1.7;
+}
+
+.art-prose h2,
+.art-prose h3 {
+  margin: 2.5rem 0 1rem;
+  color: var(--art-ink);
+  font-family: var(--art-display);
+  font-weight: 700;
+  line-height: 1.25;
+  scroll-margin-top: 32px;
+}
+
+.art-prose h2 {
+  font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+}
+
+.art-prose h3 {
+  font-size: 1.3rem;
+}
+
+.art-prose ul,
+.art-prose ol {
+  margin: 0 0 1.25rem;
+  padding-left: 1.3rem;
+}
+
+.art-prose li {
+  margin-bottom: 0.45rem;
+}
+
+.art-prose a {
+  color: var(--art-green);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.art-prose blockquote {
+  margin: 1.75rem 0;
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 3px solid var(--art-green);
+  color: var(--art-ink);
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.art-prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+
+.art-prose table {
+  display: block;
+  overflow-x: auto;
+}
+
+.art-author {
+  margin-top: 2.75rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--art-line);
+}
+
+.art-author strong,
+.art-prose .art-author a {
+  color: var(--art-ink);
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+.art-author span {
+  color: var(--art-muted);
+  font-size: 0.875rem;
+}
+
+/* More stories */
+.art-more {
+  border-top: 1px solid var(--art-line);
+  padding: clamp(3rem, 6vw, 4.5rem) 0 clamp(3.5rem, 7vw, 5.5rem);
+}
+
+.art-more-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.art-page .art-more-head h2 {
+  margin: 0;
+  color: var(--art-ink);
+  font-family: var(--art-display);
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+}
+
+.art-page .art-more-head a {
+  color: var(--art-green);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Post cards */
+.art-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 3rem 2.5rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.art-grid > li {
+  margin: 0;
+  min-width: 0;
+}
+
+.art-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.art-card .site-post-card-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 7 / 5;
+  border-radius: 16px;
+  background: var(--art-soft);
+  object-fit: cover;
+}
+
+.art-card-kicker {
+  margin-top: 1.5rem;
+  color: var(--art-ink);
+  font-size: 0.95rem;
+}
+
+.art-grid .art-card .art-card-title {
+  margin: 1rem 0 1.25rem;
+  color: var(--art-ink);
+  font-family: var(--art-display);
+  font-size: 1.4rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.art-grid .art-card .art-card-title a {
+  color: var(--art-ink);
+  text-decoration: none;
+}
+
+/* The whole card is clickable through the title link. */
+.art-card-title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.art-grid .art-card:hover .art-card-title a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.art-card-author {
+  margin-top: auto;
+}
+
+.art-card-author strong {
+  color: var(--art-ink);
+  font-size: 1rem;
+}
+
+.art-card-author span {
+  color: var(--art-muted);
+  font-size: 0.95rem;
+}
+
+/* Blog listing pages: give the card grid the full page width, without the theme's white box. */
+body.blog .ast-container,
+body.archive .ast-container {
+  max-width: 1240px;
+}
+
+body.blog .ast-row,
+body.archive .ast-row {
+  display: block;
+  margin: 0;
+}
+
+.art-grid.art-listing {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 2rem 20px 3rem;
+}
+
+@media (max-width: 900px) {
+  .art-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .art-toc {
+    position: static;
+    max-height: none;
+    margin-bottom: 2rem;
+    padding: 1.25rem;
+    border-radius: 14px;
+    background: var(--art-soft);
+  }
+}
+
+/* Heading on /our-blog/ */
+.art-blog-head {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 3.5rem 20px 1rem;
+  text-align: center;
+}
+
+.art-blog-head h1 {
+  margin: 0 0 0.75rem;
+  color: #1b1f29;
+  font-family: 'Rufina', Georgia, serif;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  line-height: 1.15;
+}
+
+.art-blog-head p {
+  margin: 0;
+  color: #434856;
+  font-size: 1.15rem;
+  line-height: 1.65;
+}
+
+/* The author line links to About Us as a whole; the photo stays round inside article text. */
+.art-page a.art-author-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.art-page a.art-author-link:hover strong {
+  text-decoration: underline;
+}
+
+.art-page .art-author-link img {
+  margin: 0;
+  border-radius: 50%;
+}
+
+/* "More stories": four cards as 2 x 2 on smaller screens (one column on phones), three across on wide ones. */
+@media (min-width: 600px) {
+  .art-more .art-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .art-more .art-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .art-more .art-grid > li:nth-child(4) {
+    display: none;
+  }
+}
+
+/* Publish date and reading time, centred under the post title. */
+.art-page p.art-date {
+  margin: 1rem 0 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+/* Blog listing "Load more" button. */
+.art-grid > li[hidden] {
+  display: none;
+}
+
+.art-load {
+  width: 100%;
+  padding: 0 20px 3rem;
+  text-align: center;
+}
+
+.art-load button {
+  padding: 0.85rem 2.25rem;
+  border: 1px solid #3e5e49;
+  border-radius: 999px;
+  background: #3e5e49;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.art-load button:hover,
+.art-load button:focus-visible {
+  background: #2d4535;
+  color: #fff;
+}
+
+/* "In this story" opens and closes on small screens (public/site-post.js). */
+.art-toc-toggle {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .art-toc.is-collapsible .art-toc-label {
+    display: none;
+  }
+
+  .art-page .art-toc.is-collapsible button.art-toc-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--art-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .art-toc-toggle svg {
+    flex: 0 0 auto;
+    transition: transform 0.2s;
+  }
+
+  .art-toc.is-open .art-toc-toggle svg {
+    transform: rotate(180deg);
+  }
+
+  .art-toc.is-collapsible:not(.is-open) ol {
+    display: none;
+  }
+
+  .art-toc.is-collapsible {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+}
+
+/* "All articles" sits at the left on small screens. */
+@media (max-width: 900px) {
+  .art-page a.art-back {
+    display: flex;
+    width: fit-content;
+    min-height: 44px;
+    margin-right: auto;
+    margin-bottom: 0.75rem;
+  }
+}
+
+/* Phones and small tablets: each card is one row, photo on the left and text on the right. */
+@media (max-width: 700px) {
+  .art-grid,
+  .art-more .art-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .art-card {
+    display: grid;
+    grid-template-columns: 38% minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 1rem;
+    align-content: start;
+  }
+
+  .art-card .site-post-card-image {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    height: 100%;
+    min-height: 150px;
+    aspect-ratio: auto;
+  }
+
+  .art-card-kicker {
+    grid-column: 2;
+    margin-top: 0;
+    font-size: 0.85rem;
+  }
+
+  .art-grid .art-card .art-card-title {
+    grid-column: 2;
+    margin: 0.35rem 0 0.75rem;
+    font-size: 1.1rem;
+  }
+
+  .art-card-author {
+    grid-column: 2;
+    align-self: end;
+    gap: 0.5rem;
+  }
+
+  .art-card-author img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .art-card-author strong {
+    font-size: 0.85rem;
+  }
+
+  .art-card-author span {
+    font-size: 0.78rem;
+  }
+}
+
+/* The same space above and below sections as on the homepage. */
+.art-page .art-body,
+.art-page .art-more { padding-top: clamp(3rem, 7vw, 6rem); padding-bottom: clamp(3rem, 7vw, 6rem); }
+.art-blog-head { padding-top: clamp(3rem, 7vw, 6rem); }
+.art-grid.art-listing { padding-bottom: clamp(3rem, 7vw, 6rem); }
+.art-grid.art-listing + .art-load { margin-top: calc(-1 * clamp(1.5rem, 4vw, 3rem)); padding-bottom: clamp(3rem, 7vw, 6rem); }
+
+/* Blog heading: the same green leaf hero as the Privacy Policy page. */
+.art-blog-head { position: relative; isolation: isolate; max-width: none; width: 100%; margin: 0; padding: clamp(4rem, 8vw, 8rem) 20px clamp(3rem, 6vw, 5rem); background: #3e5e49; }
+.art-blog-head::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url('/wp-content/uploads/2025/08/Frame-14.svg') center / contain; opacity: 0.5; }
+.art-blog-head h1 { color: #fff; }
+.art-blog-head p { max-width: 720px; margin: 0 auto; color: #fff; }
+
+/* Less space above and below the category label on the cards. */
+.art-grid .art-card .art-card-kicker { margin-top: 0.6rem; line-height: 1.3; }
+.art-grid .art-card .art-card-title { margin-top: 0.25rem; margin-bottom: 0.75rem; }
+@media (max-width: 700px) { .art-grid .art-card .art-card-kicker { margin-top: 0; } }

@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { db, hasDatabase } from './db';
 import { escapeHtml } from './html-text';
+import { postMain, storyCard } from './post-layout';
 
 export const SITE_ORIGIN = 'https://www.shilohoak.health';
 const HTML_DIR = path.join(process.cwd(), 'site-html');
@@ -169,7 +170,7 @@ const topics = (slug: string) => slug.split('-').filter((word) => !COMMON_WORDS.
 // Links between posts, so search engines and readers can move from one article to another.
 // Up to two posts on the same topic, plus the posts that follow this one in the list (wrapping round),
 // which guarantees that every post is linked from some other post.
-export function relatedPosts(post: Post, others: PostSummary[], count = 4) {
+export function relatedPosts(post: Post, others: PostSummary[], count = 3) {
   const at = others.findIndex((p) => p.slug === post.slug);
   const ring = [...others.slice(at + 1), ...others.slice(0, Math.max(at, 0))].filter((p) => p.slug !== post.slug);
   const words = new Set(topics(post.slug));
@@ -178,18 +179,10 @@ export function relatedPosts(post: Post, others: PostSummary[], count = 4) {
   return [...new Set([...ring.slice(0, count - sameTopic.length), ...sameTopic, ...ring])].slice(0, count);
 }
 
-function relatedHtml(post: Post, others: PostSummary[]) {
-  const links = relatedPosts(post, others)
-    .map((p) => `<li><a href="/${p.slug}/">${escapeHtml(p.title)}</a></li>`)
-    .join('');
-  return links ? `<nav class="site-related" aria-labelledby="site-related-title"><h2 id="site-related-title">Related articles</h2><ul>${links}</ul></nav>\n\t` : '';
-}
-
 // Fills the post template with one post. Every replacement uses a function so "$" in post text stays literal.
-// `others` is the list of published posts, used for the related links.
+// `others` is the list of published posts, used for "More stories".
 export async function renderPost(post: Post, others: PostSummary[] = []) {
   let html = (await template()).split(`/${TEMPLATE_SLUG}/`).join(`/${post.slug}/`);
-  const title = escapeHtml(post.title);
   const full = `${post.title} - Shiloh Oak`;
   const image = post.image ? absolute(post.image) : '';
 
@@ -211,49 +204,28 @@ export async function renderPost(post: Post, others: PostSummary[] = []) {
     /<script type="application\/ld\+json" class="rank-math-schema">[\s\S]*?<\/script>/i,
     () => `<script type="application/ld+json" class="rank-math-schema">${jsonLd(post)}</script>`,
   );
-  html = html.replace(
-    /<h1 class="entry-title" itemprop="headline">[\s\S]*?<\/h1>/i,
-    () => `<h1 class="entry-title" itemprop="headline">${title}</h1>`,
-  );
-  html = html.replace(/<img class="site-post-hero"[\s\S]*?\/>/i, () =>
-    post.image
-      ? `<img class="site-post-hero" src="${escapeHtml(post.image)}" alt="${escapeHtml(post.image_alt)}" width="900" height="600" fetchpriority="high" style="object-position:${post.image_position}" />`
-      : '',
-  );
-  html = html.replace(
-    /<div class="entry-content clear"\s+itemprop="text"\s*>[\s\S]*?<\/div><!-- \.entry-content \.clear -->/i,
-    () => `<div class="entry-content clear"\n\titemprop="text"\t>\n\n\t\t${post.content.trim()}\n\n\t${relatedHtml(post, others)}</div><!-- .entry-content .clear -->`,
-  );
-  return html;
-}
-
-function card(post: PostSummary, index: number) {
-  const id = 3000 + index;
-  const href = `/${post.slug}/`;
-  const title = escapeHtml(post.title);
-  const image = post.image
-    ? `<div class="ast-blog-featured-section post-thumb ast-blog-single-element"><img class="site-post-card-image" src="${escapeHtml(post.image)}" alt="" width="900" height="600" loading="lazy" decoding="async" style="object-position:${post.image_position}" /></div>`
-    : '';
-  return `
-<article class="post-${id} post type-post status-publish format-standard hentry category-mental-health ast-col-sm-12 ast-article-post" id="post-${id}" itemtype="https://schema.org/CreativeWork" itemscope="itemscope">
-		<div class="ast-post-format- ast-no-thumb blog-layout-6 ast-article-inner">
-	<div class="post-content ast-col-md-12" >
-		${image}<h2 class="entry-title ast-blog-single-element" itemprop="headline"><a href="${href}" rel="bookmark">${title}</a></h2><p class="site-post-excerpt">${escapeHtml(post.excerpt)}</p><p class="ast-blog-single-element ast-read-more-container read-more"> <a class="" href="${href}"> <span class="screen-reader-text">${title}</span> Read More &raquo;</a></p>		<div class="entry-content clear"
-		itemprop="text"		>
-					</div><!-- .entry-content .clear -->
-	</div><!-- .post-content -->
-</div> <!-- .blog-layout-6 -->
-	</article><!-- #post-## -->`;
+  return html.replace('<!--post-main-->', () => postMain(post, postUrl(post.slug), relatedPosts(post, others, 4)));
 }
 
 const ROW_START = '<div class="ast-row">';
 const LAST_CARD_END = '</article><!-- #post-## -->';
+
+// The visible heading on /our-blog/, in place of the theme's screen-reader-only one.
+const BLOG_HEADER =
+  '<header class="art-blog-head"><h1>Our Health Guide</h1><p>Articles on ADHD, anxiety, depression and other mental health topics for adults, teens and families in Texas and New Mexico.</p></header>';
+
+// Cards shown on a listing before "Load more" (public/site-post.js).
+const LISTING_PAGE_SIZE = 15;
 
 // Swaps the cards inside a listing page's grid for cards built from the published posts.
 export function renderListing(html: string, posts: PostSummary[]) {
   const start = html.indexOf(ROW_START);
   const end = html.lastIndexOf(LAST_CARD_END);
   if (start === -1 || end === -1 || end < start) return html;
-  const cards = posts.map(card).join('\n');
-  return html.slice(0, start + ROW_START.length) + '\n' + cards + html.slice(end + LAST_CARD_END.length);
+  const cards = `<ul class="art-grid art-listing" data-page-size="${LISTING_PAGE_SIZE}">\n${posts.map((p) => storyCard(p, 'h2')).join('\n')}\n</ul>`;
+  const page = html.slice(0, start + ROW_START.length) + '\n' + cards + html.slice(end + LAST_CARD_END.length);
+  return page
+    .replace('<h1 class="screen-reader-text">Our Blog</h1>', () => BLOG_HEADER)
+    .replace('</head>', () => '<link rel="stylesheet" href="/site-post.css" />\n</head>')
+    .replace('</body>', () => '<script src="/site-post.js" defer></script>\n</body>');
 }

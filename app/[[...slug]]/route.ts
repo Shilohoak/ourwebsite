@@ -1,6 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { SITE_PAGES } from '../../lib/site-pages.mjs';
+import { SITE_PAGES, pageFileName } from '../../lib/site-pages.mjs';
+import { withSiteFooter } from '../../lib/site-footer.mjs';
+import { withSiteHeader } from '../../lib/site-header.mjs';
+import { withBookingLinks } from '../../lib/site-links.mjs';
 import { LISTING_PAGES, getPublishedPost, listPosts, renderListing, renderPost } from '../../lib/posts';
 
 // Serves the mirrored WordPress pages from site-html/ (see scripts/mirror-wp.mjs)
@@ -32,14 +35,18 @@ const headers = {
 // Our own click tracker, plus Vercel Web Analytics.
 const TRACKER = '<script src="/site-track.js" defer></script><script type="module" src="/analytics-init.mjs"></script>';
 
-function withTracker(html: string) {
+// Every page also gets the shared header and footer, with consultation links going to booking.
+const withSiteFrame = (page: string, slug: string) => withBookingLinks(withSiteFooter(withSiteHeader(page, slug)));
+
+function withTracker(page: string, slug: string) {
+  const html = withSiteFrame(page, slug);
   const at = html.lastIndexOf('</body>');
   return at === -1 ? html + TRACKER : html.slice(0, at) + TRACKER + html.slice(at);
 }
 
 async function notFound() {
   const page = await fs.readFile(path.join(HTML_DIR, '_404.html'), 'utf8');
-  return new Response(page, {
+  return new Response(withSiteFrame(page, '_404'), {
     status: 404,
     headers: {
       'content-type': 'text/html; charset=utf-8',
@@ -59,12 +66,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   // Only something shaped like a post slug is looked up, so scanner URLs never reach the database.
   if (slug.length === 1 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(key) && key.length <= 200) {
     const post = await getPublishedPost(key);
-    if (post) return new Response(withTracker(await renderPost(post, await listPosts({ publishedOnly: true }))), { headers });
+    if (post) return new Response(withTracker(await renderPost(post, await listPosts({ publishedOnly: true })), 'our-blog'), { headers });
   }
 
   if (!SITE_PAGES.includes(key)) return notFound();
-  let page = await fs.readFile(path.join(HTML_DIR, (slug.join('__') || 'index') + '.html'), 'utf8').catch(() => null);
+  let page = await fs.readFile(path.join(HTML_DIR, pageFileName(key)), 'utf8').catch(() => null);
   if (page === null) return notFound();
   if (LISTING_PAGES.includes(key)) page = renderListing(page, await listPosts({ publishedOnly: true }));
-  return new Response(withTracker(page), { headers });
+  return new Response(withTracker(page, key), { headers });
 }

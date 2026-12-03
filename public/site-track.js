@@ -3,7 +3,7 @@
 (function () {
   if (navigator.webdriver || /\/admin\//.test(location.pathname)) return;
 
-  var CTA_HREF = /\/(free-consultation|book-service|contact-us|personal-assessment|live-online-sessions|customer-cabinet)\/|^tel:|^mailto:|^sms:|typeform\.com|calendly\.com/i;
+  var CTA_HREF = /\/(free-consultation|book-service|contact-us|personal-assessment|live-online-sessions|customer-cabinet)\/|^tel:|^mailto:|^sms:|typeform\.com|calendly\.com|helloalma\.com/i;
   var CTA_CLASS = /(^|\s)(elementor-button|ast-button|wp-block-button__link|button|btn|ast-custom-button)(\s|$)/i;
 
   function send(event) {

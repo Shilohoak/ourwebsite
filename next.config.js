@@ -89,11 +89,13 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      {
-        source: '/free-consult',
-        destination: '/free-consultation/',
-        permanent: true,
-      },
+      // The consultation form page is hidden: its addresses go to the Alma booking page.
+      // Temporary, so the page can come back without browsers remembering the redirect.
+      ...['/free-consultation', '/free-consult'].map((source) => ({
+        source,
+        destination: 'https://secure.helloalma.com/providers/chinwe-ojiyi/',
+        permanent: false,
+      })),
       // Rank Math's sitemap URLs, which Google Search Console may still hold.
       ...['sitemap_index', 'page-sitemap', 'post-sitemap', 'category-sitemap', 'wp-sitemap'].map((name) => ({
         source: `/${name}.xml`,

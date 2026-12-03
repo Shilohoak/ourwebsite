@@ -1,3 +1,4 @@
+import { checkBotId } from 'botid/server';
 import { handleContact, MAX_BODY_BYTES } from '../../../lib/contact-mail.mjs';
 
 async function readLimitedBody(request: Request, maxBytes: number): Promise<{ text: string; tooLarge?: boolean }> {
@@ -40,11 +41,25 @@ async function readLimitedBody(request: Request, maxBytes: number): Promise<{ te
   return { text: new TextDecoder('utf-8').decode(merged) };
 }
 
+// If BotID itself fails, let the message through to the other checks: losing a patient's request is worse.
+async function looksLikeBot() {
+  try {
+    return (await checkBotId()).isBot;
+  } catch (error) {
+    console.error('Contact form: BotID check failed:', error);
+    return false;
+  }
+}
+
 export async function POST(request: Request) {
   const { headers } = request;
   const { text, tooLarge } = await readLimitedBody(request, MAX_BODY_BYTES);
   if (tooLarge) {
     return Response.json({ ok: false, error: 'too-large' }, { status: 413 });
+  }
+
+  if (await looksLikeBot()) {
+    return Response.json({ ok: false, error: 'bot-detected' }, { status: 403 });
   }
 
   const { status, body } = await handleContact(text, {

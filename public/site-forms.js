@@ -4,6 +4,11 @@
 // than dropping the visitor's message.
 (function () {
   var PHONE = '(210) 338-9701';
+
+  // Only pages with a form need the bot check.
+  if (document.querySelector('.wpforms-form, .so-form')) {
+    import('/botid-init.mjs').catch(function (error) { console.warn('Bot check did not load', error); });
+  }
   var NOT_CONNECTED = 'This form is not connected yet, so your message was not sent. Please call ' + PHONE + '.';
   var SEND_FAILED = 'Sorry, your message could not be sent. Please try again or call ' + PHONE + '.';
   var THANKS = 'Thanks for contacting us! We will be in touch with you shortly.';

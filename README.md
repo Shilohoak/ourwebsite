@@ -73,7 +73,7 @@ post publish flow against a production build with `scripts/verify-post-flow.mjs`
 ## Security and bot protection
 
 In the code: security headers (`next.config.js`), rate limits on sign-in and click tracking (`lib/rate-limit.ts`),
-the contact form's bot checks, and firewall rules in `vercel.json` that block hacking probes and scripted posts.
+the contact form's bot checks, Vercel BotID on the forms, and firewall rules in `vercel.json` that block hacking probes and scripted posts.
 
 Set in the Vercel dashboard (they cannot live in the code):
 

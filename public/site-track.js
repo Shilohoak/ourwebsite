@@ -32,6 +32,20 @@
 
   send({ type: 'view', path: location.pathname, referrer: referrer });
 
+  // Live visitor count: ping while the page is on screen. The ID is random and kept only in memory.
+  var pageId = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+  function ping() {
+    if (document.visibilityState === 'visible') send({ type: 'ping', id: pageId });
+  }
+  ping();
+  setInterval(ping, 30000);
+  document.addEventListener('visibilitychange', function () {
+    send({ type: document.visibilityState === 'visible' ? 'ping' : 'leave', id: pageId });
+  });
+  window.addEventListener('pagehide', function () {
+    send({ type: 'leave', id: pageId });
+  });
+
   document.addEventListener(
     'click',
     function (e) {

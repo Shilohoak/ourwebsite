@@ -5,6 +5,6 @@ import { Shell } from '../../_components/Shell';
 export const dynamic = 'force-dynamic';
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
-  await requireAdmin();
-  return <Shell>{children}</Shell>;
+  const admin = await requireAdmin();
+  return <Shell email={admin.email}>{children}</Shell>;
 }

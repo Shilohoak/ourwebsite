@@ -56,9 +56,11 @@ Accounts live in the `admin_users` table (scrypt-hashed passwords). To add an ad
 
 The dashboard at `/admin/` has:
 
-- **Overview**: visitors and page views from Vercel Web Analytics, clicks and CTA clicks from the site's own
-  tracking, and the top pages. Turn on Web Analytics for the project in Vercel and set `VERCEL_ACCESS_TOKEN`
+- **Overview**: live visitors, this month's page and blog post views from Vercel Web Analytics, CTA clicks from
+  the site's own tracking, and the top pages. Turn on Web Analytics for the project in Vercel and set `VERCEL_ACCESS_TOKEN`
   (see `.env.example`).
+- **Form submissions**: every message accepted from the consultation and contact forms on the live site, and
+  whether the email to the practice went out.
 - **Pages**: every page on the site with views and CTA clicks, each with a link that opens it in a new tab.
 - **Posts**: create, edit and delete blog posts. Saving refreshes the cached post page, the blog listings and the sitemap.
 - **Clicks & CTAs**: page views and every click per page, from `public/site-track.js`. Clicks on booking,

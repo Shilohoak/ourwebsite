@@ -11,7 +11,16 @@
   }
   var NOT_CONNECTED = 'This form is not connected yet, so your message was not sent. Please call ' + PHONE + '.';
   var SEND_FAILED = 'Sorry, your message could not be sent. Please try again or call ' + PHONE + '.';
-  var THANKS = 'Thanks for contacting us! We will be in touch with you shortly.';
+  var SUCCESS = {
+    contact: {
+      title: 'Message sent',
+      text: 'Thank you for contacting us. We will reply to you by email or phone shortly.',
+    },
+    consultation: {
+      title: 'Consultation request received',
+      text: 'Thank you for reaching out. We will contact you shortly to arrange your consultation.',
+    },
+  };
 
   // Invisible bot check (see lib/contact-mail.mjs). It starts when the visitor
   // begins using the form, so it is normally finished before they press send.
@@ -187,6 +196,7 @@
   // The Contact page's WPForms form.
   function contactFields(form) {
     return {
+      form: 'contact',
       firstName: value(form, 'wpforms[fields][0][first]'),
       lastName: value(form, 'wpforms[fields][0][last]'),
       email: value(form, 'wpforms[fields][1]'),
@@ -200,6 +210,7 @@
   function consultFields(form) {
     var services = [].map.call(form.querySelectorAll('[name="services"]:checked'), function (box) { return box.value; });
     return {
+      form: 'consultation',
       firstName: value(form, 'firstName'),
       lastName: value(form, 'lastName'),
       email: value(form, 'email'),
@@ -219,6 +230,35 @@
     form.addEventListener('change', function () { checkServices(form); });
   });
 
+  // Shown in place of a sent form. White, so it reads on light and dark page sections.
+  var SUCCESS_CSS =
+    '.so-success{margin:12px 0;padding:36px 24px;text-align:center;background:#fff;border:1px solid #dbe5dc;border-radius:12px}' +
+    '.so-success svg{display:block;margin:0 auto 18px;width:64px;height:64px;padding:16px;border-radius:50%;background:#e8f1e9;color:#3f5d47}' +
+    '.so-success h3.so-success-title{margin:0 0 8px;padding:0;font-size:22px;line-height:1.3;font-weight:600;color:#3f5d47}' +
+    '.so-success p.so-success-text{margin:0 auto;max-width:420px;font-size:16px;line-height:1.6;color:#4b5a50}' +
+    '.so-success p.so-success-help{margin:16px auto 0;font-size:14px;line-height:1.6;color:#6b776f}' +
+    '.so-success p.so-success-help a{color:#3f5d47;font-weight:600;text-decoration:underline}';
+
+  function successPanel(copy) {
+    if (!document.getElementById('so-success-css')) {
+      var style = document.createElement('style');
+      style.id = 'so-success-css';
+      style.textContent = SUCCESS_CSS;
+      document.head.appendChild(style);
+    }
+    var panel = document.createElement('div');
+    panel.className = 'so-success';
+    panel.setAttribute('role', 'status');
+    panel.setAttribute('tabindex', '-1'); // so focus can move to it
+    panel.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' +
+      '<h3 class="so-success-title"></h3><p class="so-success-text"></p>' +
+      '<p class="so-success-help">Need us sooner? Call <a href="tel:+12103389701">' + PHONE + '</a>.</p>';
+    panel.querySelector('h3').textContent = copy.title;
+    panel.querySelector('.so-success-text').textContent = copy.text;
+    return panel;
+  }
+
   function sendContact(form) {
     var button = form.querySelector('[type=submit]');
     button.disabled = true;
@@ -232,6 +272,7 @@
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
+          form: fields.form,
           firstName: fields.firstName,
           lastName: fields.lastName,
           email: fields.email,
@@ -257,14 +298,7 @@
       .catch(function () { return { ok: false }; })
       .then(function (result) {
         if (result.ok) {
-          var done = document.createElement('div');
-          done.className = 'wpforms-confirmation-container-full';
-          done.setAttribute('role', 'status');
-          done.innerHTML = '<p></p>';
-          done.style.cssText = 'margin:12px 0;padding:15px;border:1px solid #b4d39b;border-radius:4px;color:#2c4a1e;background:#e0ffc7;';
-          done.firstChild.style.margin = '0';
-          done.firstChild.textContent = THANKS;
-          done.setAttribute('tabindex', '-1');
+          var done = successPanel(SUCCESS[fields.form]);
           form.replaceWith(done);
           done.focus({ preventScroll: true }); // moves screen readers to the confirmation
           done.scrollIntoView({ block: 'center', behavior: 'smooth' });

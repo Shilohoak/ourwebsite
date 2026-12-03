@@ -1,4 +1,5 @@
 import { db, hasDatabase } from '../../../lib/db';
+import { sawVisitor, visitorLeft } from '../../../lib/live-visitors';
 import { addHit, clientIp, isLimited } from '../../../lib/rate-limit';
 
 // Receives events from public/site-track.js. Stores no IP address, cookie or user agent string.
@@ -45,6 +46,13 @@ export async function POST(request: Request) {
     event = JSON.parse(raw);
   } catch {
     return new Response(null, { status: 400 });
+  }
+  // Live-visitor pings carry only a random ID for the open page.
+  if (event.type === 'ping' || event.type === 'leave') {
+    const id = clip(event.id, 40);
+    if (!/^[a-z0-9]{8,40}$/.test(id)) return new Response(null, { status: 400 });
+    await (event.type === 'ping' ? sawVisitor(id) : visitorLeft(id));
+    return new Response(null, { status: 204 });
   }
   const type = event.type === 'view' || event.type === 'click' ? event.type : null;
   const path = clip(event.path, 300);

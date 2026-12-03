@@ -683,3 +683,32 @@ body:has(.so-header:not(.so-header-solid) ~ .art-page) .art-head { padding-top: 
 }
 /* The "Our name" sentence stands in for a heading, so it is set smaller than one. */
 .so-home .so-name h2.so-statement { font-size: clamp(1.5rem, 2.6vw, 2.3rem); line-height: 1.4; text-wrap: pretty; }
+
+/* Homepage hero only: a weaker shade and a slightly brighter photo, which is darker than the others. */
+.so-home:not(.so-about-page):not(.so-sessions-page) .so-hero::after {
+  background:
+    linear-gradient(90deg, rgba(20, 34, 26, 0.62) 0%, rgba(20, 34, 26, 0.24) 45%, rgba(20, 34, 26, 0) 66%),
+    linear-gradient(0deg, rgba(16, 28, 21, 0.7) 0%, rgba(16, 28, 21, 0.18) 26%, rgba(16, 28, 21, 0) 45%),
+    linear-gradient(180deg, rgba(16, 28, 21, 0.38) 0%, rgba(16, 28, 21, 0) 20%);
+}
+.so-home:not(.so-about-page):not(.so-sessions-page) img.so-hero-photo { filter: brightness(1.18); }
+
+@media (min-width: 901px) {
+  .so-home .so-concerns .so-concerns-head > p { font-size: 23px; }
+}
+
+@media (min-width: 901px) {
+  .so-home .so-concerns .so-conds li p { font-size: 23px; }
+}
+
+@media (min-width: 901px) {
+  .so-home article.so-service .so-service-text > p:not(.so-service-meta) { font-size: 23px; }
+}
+
+@media (min-width: 901px) {
+  .so-home section.so-how .so-how-intro > p:not(.so-eyebrow) { font-size: 23px; }
+}
+
+@media (min-width: 901px) {
+  .so-home section[aria-labelledby='so-expect-title'] .so-split > div > p:not(.so-eyebrow) { font-size: 23px; }
+}

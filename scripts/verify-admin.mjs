@@ -27,7 +27,6 @@ console.log('after login:', page.url());
 
 const pages = [
   ['1-overview', '/admin/'],
-  ['2-search-console', '/admin/search-console/'],
   ['3-pages', '/admin/pages/'],
   ['4-posts', '/admin/posts/'],
   ['5-post-edit', '/admin/posts/adult-adhd-symptoms-diagnosis-texas-new-mexico/'],

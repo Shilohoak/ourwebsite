@@ -146,8 +146,7 @@ export function PostForm({ initial, isNew, images }: { initial: PostFormValues; 
             editorClassName="min-h-[480px] text-[16px]"
           />
           <p className="mt-1 text-xs text-[var(--ink-3)]">
-            Select text for formatting, or type <kbd className="rounded border px-1">/</kbd> for headings, lists, tables and images. The meta description and blog
-            excerpt are written from this content when you save.
+            Select text for formatting, or type <kbd className="rounded border px-1">/</kbd> for headings, lists, tables and images. The meta description is written from this content when you save.
           </p>
         </div>
       </div>

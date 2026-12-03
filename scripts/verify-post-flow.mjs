@@ -49,7 +49,7 @@ let pub = await get(`/${SLUG}/`);
 ok(pub.status === 200 && pub.body.includes('First version of the flow test.'), 'new post page is live');
 ok(/<meta name="description" content="First version of the flow test/.test(pub.body), 'meta description generated from the content');
 const blog = (await get('/our-blog/')).body;
-ok(blog.includes(`/${SLUG}/`) && blog.includes('First version of the flow test.'), 'blog listing shows the new post with a generated excerpt');
+ok(blog.includes(`/${SLUG}/`), 'blog listing shows the new post');
 ok((await get('/sitemap.xml')).body.includes(`/${SLUG}/`), 'sitemap lists the new post');
 
 // A second post with the same title gets "-2", like WordPress.

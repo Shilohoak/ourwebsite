@@ -151,8 +151,8 @@ textarea:focus-visible,
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   color: #fff;
   background: #3e5e49;
@@ -164,12 +164,14 @@ textarea:focus-visible,
 
 /* Clicks must land on the button itself, not on the icon inside it. */
 .site-a11y-open svg {
+  width: 20px;
+  height: 20px;
   pointer-events: none;
 }
 
 .site-a11y-panel {
   position: absolute;
-  bottom: 68px;
+  bottom: 50px;
   left: 0;
   width: 270px;
   max-width: calc(100vw - 40px);
@@ -449,18 +451,128 @@ textarea:focus-visible,
   }
 }
 
-/* Links to other articles under each blog post (lib/posts.ts). */
-.site-related {
-  margin-top: 40px;
-  border-top: 1px solid #e5e5e5;
-  padding-top: 24px;
-}
+/* Contact page: the testimonial block sits on white, not the cream lower half. */
+.elementor-872 .elementor-element.elementor-element-283a24f:not(.elementor-motion-effects-element-type-background) { background-image: none; background-color: #fff; }
 
-.site-related h2 {
-  font-size: 1.4rem;
-  margin-bottom: 12px;
-}
+/* Contact page: Instagram and Facebook icons sit on the same row as their names. */
+.elementor-872 .elementor-widget-icon-box .elementor-icon-box-wrapper { display: flex !important; flex-direction: row !important; align-items: center; justify-content: center; gap: 10px; }
+.elementor-872 .elementor-widget-icon-box .elementor-icon-box-icon { margin: 0 !important; line-height: 1; }
+.elementor-872 .elementor-widget-icon-box .elementor-icon-box-title { margin: 0; }
 
-.site-related li {
-  margin-bottom: 8px;
+/* Calls to action look the same on every page as on the homepage. */
+body .elementor a.elementor-button,
+body div.wpforms-container form.wpforms-form button[type='submit'],
+body .art-load button {
+  min-height: 0;
+  height: auto;
+  padding: 0.85rem 1.6rem !important;
+  border: 2px solid #3e5e49 !important;
+  border-radius: 999px !important;
+  background: #3e5e49 !important;
+  color: #fff !important;
+  font-family: 'Montserrat', sans-serif !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.05em;
+  line-height: 1.4 !important;
+  text-transform: uppercase;
 }
+body .elementor a.elementor-button:hover,
+body div.wpforms-container form.wpforms-form button[type='submit']:hover,
+body .art-load button:hover { border-color: #2d4535 !important; background: #2d4535 !important; }
+
+/* Terms and Privacy: white page, 23px text. */
+body.page-id-2257,
+body.page-id-3,
+.elementor-2257 .elementor-element.elementor-element-5945809,
+.elementor-3 .elementor-element.elementor-element-3d3f79f6 { background: #fff !important; }
+body.page-id-2257 .ast-separate-container,
+body.page-id-2257 .ast-article-single,
+body.page-id-3 .ast-article-single { background: #fff !important; }
+.elementor-2257 .elementor-widget-text-editor, .elementor-2257 .elementor-widget-text-editor :is(p, li, strong, a, span),
+.elementor-3 .elementor-widget-text-editor, .elementor-3 .elementor-widget-text-editor :is(p, li, strong, a, span) { font-size: 23px !important; line-height: 1.65; }
+
+/* The same space above and below sections as on the homepage. */
+body .elementor-872 .elementor-element.elementor-element-283a24f,
+body .elementor-2257 .elementor-element.elementor-element-5945809,
+body .elementor-3 .elementor-element.elementor-element-3d3f79f6 { --padding-top: clamp(3rem, 7vw, 6rem); --padding-bottom: clamp(3rem, 7vw, 6rem); }
+
+/* Square corners on the green blocks under the header (and where the contact one meets the white section). */
+body .elementor .elementor-element.elementor-element-e603cc4,
+body .elementor .elementor-element.elementor-element-6db0dd7,
+body .elementor .elementor-element.elementor-element-75868529,
+body .elementor .elementor-element.elementor-element-e22e670 { --border-radius: 0; border-radius: 0 !important; }
+body .elementor .elementor-element.elementor-element-e603cc4::before,
+body .elementor .elementor-element.elementor-element-6db0dd7::before,
+body .elementor .elementor-element.elementor-element-75868529::before,
+body .elementor .elementor-element.elementor-element-e22e670::before { border-radius: 0 !important; }
+
+/* Contact form: white Send Message button, outlined in green. */
+body div.wpforms-container form.wpforms-form button#wpforms-submit-365[type='submit'] { border-color: #3e5e49 !important; background: #fff !important; color: #3e5e49 !important; }
+body div.wpforms-container form.wpforms-form button#wpforms-submit-365[type='submit']:hover { border-color: #ffbc7d !important; background: #ffbc7d !important; color: #2d4535 !important; }
+
+/* Terms and Privacy: a wider text column, and section headings above the 23px body text. */
+.elementor-2257 .elementor-element.elementor-element-5945809,
+.elementor-3 .elementor-element.elementor-element-3d3f79f6 { --content-width: 1100px; }
+.elementor-2257 .elementor-element.elementor-element-5945809 .elementor-widget-text-editor h4,
+.elementor-3 .elementor-element.elementor-element-3d3f79f6 .elementor-widget-text-editor h4 { font-size: 26px !important; line-height: 1.35; }
+.elementor-2257 .elementor-element.elementor-element-5945809 .elementor-widget-text-editor :is(h5, h6),
+.elementor-3 .elementor-element.elementor-element-3d3f79f6 .elementor-widget-text-editor :is(h5, h6) { font-size: 23px !important; }
+
+/* Contact page: the former 18px text at 23px. */
+.elementor-872 :is(.elementor-element-8ef20ce, .elementor-element-39b2785, .elementor-element-0e5d6db),
+.elementor-872 :is(.elementor-element-8ef20ce, .elementor-element-39b2785, .elementor-element-0e5d6db) :is(p, strong),
+.elementor-872 .elementor-element-21c7267 .elementor-heading-title,
+.elementor-872 :is(.elementor-element-9fce8f0, .elementor-element-04522e1) .elementor-icon-box-title,
+.elementor-872 :is(.elementor-element-9fce8f0, .elementor-element-04522e1) .elementor-icon-box-title a { font-size: 23px !important; line-height: 1.6; }
+
+/* Page title on the green leaf hero (Assessment), matching Privacy Policy and the blog. */
+.so-page-hero { position: relative; isolation: isolate; width: 100%; padding: clamp(4rem, 8vw, 8rem) 20px clamp(3rem, 6vw, 5rem); background: #3e5e49; color: #fff; text-align: center; }
+.so-page-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url('/wp-content/uploads/2025/08/Frame-14.svg') center / contain; opacity: 0.5; }
+.so-page-hero h1 { max-width: 20ch; margin: 0 auto 0.75rem; color: #fff; font-family: 'Rufina', Georgia, serif; font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.15; }
+.so-page-hero p { max-width: 720px; margin: 0 auto; color: #fff; font-size: 1.15rem; line-height: 1.65; }
+.elementor-2577 .elementor-element.elementor-element-6a2b494 { padding-top: clamp(3rem, 7vw, 6rem); padding-bottom: clamp(3rem, 7vw, 6rem); }
+
+/* Long web addresses in the legal text wrap instead of widening the page. */
+.elementor-2257 .elementor-widget-text-editor,
+.elementor-3 .elementor-widget-text-editor { overflow-wrap: anywhere; min-width: 0; }
+
+/* Contact page: details and form on white, with dark text. */
+body .elementor-872 .elementor-element.elementor-element-e22e670 { background-color: #fff !important; --padding-top: clamp(3rem, 7vw, 6rem); --padding-bottom: clamp(3rem, 7vw, 6rem); }
+body .elementor-872 .elementor-element.elementor-element-e22e670::before { display: none; }
+body .elementor-872 .elementor-element-e22e670 :is(.elementor-heading-title, .elementor-icon-box-title, .elementor-icon-box-title a) { color: #1b1f29 !important; }
+body .elementor-872 .elementor-element-e22e670 .elementor-widget-text-editor,
+body .elementor-872 .elementor-element-e22e670 .elementor-widget-text-editor :is(p, strong) { color: #434856 !important; }
+body .elementor-872 .elementor-element-e22e670 .elementor-icon { color: #3e5e49 !important; fill: #3e5e49 !important; }
+body .elementor-872 .elementor-element-e22e670 .elementor-icon svg { fill: #3e5e49 !important; }
+body div.wpforms-container form.wpforms-form :is(input[type='text'], input[type='email'], textarea) { border: 1px solid #cfd8d2 !important; background: #fff !important; color: #1b1f29 !important; }
+
+/* Contact details sit closer to the form above: one section gap, not three stacked ones. */
+.elementor-872 .elementor-element.elementor-element-283a24f > .e-con-inner { padding-top: 0; }
+body .elementor-872 .elementor-element:is(.elementor-element-613edea, .elementor-element-80ecd4e, .elementor-element-a7038c4) { --padding-top: 0px; }
+/* Smaller "Call Us", "Email Us" and "Find Us" headings. */
+.elementor-872 :is(.elementor-element-2eeb1c2, .elementor-element-34e6a6d, .elementor-element-752bccc, .elementor-element-9bb77bd) .elementor-icon-box-title,
+.elementor-872 .elementor-element-6f0fc65 .elementor-icon-box-title { font-size: 17px !important; line-height: 1.4; }
+
+/* Contact page: Instagram and Facebook icons level with their labels. */
+.elementor-872 :is(.elementor-element-9fce8f0, .elementor-element-04522e1) .elementor-icon-box-wrapper { align-items: center; gap: 8px; }
+.elementor-872 :is(.elementor-element-9fce8f0, .elementor-element-04522e1) .elementor-icon-box-icon { display: flex; align-items: center; margin: 0; }
+.elementor-872 :is(.elementor-element-9fce8f0, .elementor-element-04522e1) .elementor-icon { display: flex; line-height: 1; }
+.elementor-872 :is(.elementor-element-9fce8f0, .elementor-element-04522e1) .elementor-icon-box-title { margin: 0; line-height: 1.3; }
+.elementor-872 :is(.elementor-element-9fce8f0, .elementor-element-04522e1) .elementor-icon-box-title a { line-height: inherit; }
+/* Room between the two social links. */
+.elementor-872 .elementor-element-9fce8f0 .elementor-icon-box-title { white-space: nowrap; }
+body .elementor-872 .elementor-element.elementor-element-e6aa645 { padding-left: 48px; }
+
+/* Assessment page: the form starts close under the hero. */
+body .elementor-2577 .elementor-element.elementor-element-6a2b494 { --padding-top: 0px; }
+.elementor-2577 .elementor-element-6a2b494 > .e-con-inner { padding-top: 16px; }
+body .elementor-2577 .elementor-element.elementor-element-6a2b494 { padding-top: 0; }
+.elementor-872 .elementor-element-04522e1 .elementor-icon-box-title { white-space: nowrap; }
+body .elementor-872 .elementor-element.elementor-element-e6aa645 { padding-left: 32px; min-width: max-content; }
+/* Smaller Instagram and Facebook labels, matching "Find Us". */
+body .elementor-872 .elementor-element:is(.elementor-element-9fce8f0, .elementor-element-04522e1) .elementor-icon-box-title,
+body .elementor-872 .elementor-element:is(.elementor-element-9fce8f0, .elementor-element-04522e1) .elementor-icon-box-title a { font-size: 17px !important; }
+/* Same icon-to-label gap on both social links. */
+body .elementor-872 .elementor-element:is(.elementor-element-9fce8f0, .elementor-element-04522e1) :is(.elementor-icon-box-wrapper, .elementor-icon-box-content, .elementor-icon-box-title) { justify-content: flex-start; text-align: left; }
+body .elementor-872 .elementor-element:is(.elementor-element-9fce8f0, .elementor-element-04522e1) .elementor-icon-box-content { flex: 0 0 auto; width: auto; }

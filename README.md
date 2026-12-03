@@ -15,6 +15,7 @@ site's real markup, CSS, JS, fonts and images, with SEO, security and accessibil
 | `app/sitemap.xml/route.ts` | The sitemap, built from `lib/site-pages.mjs` and the posts table. `app/robots.txt/route.ts` serves robots.txt. |
 | `app/[[...slug]]/route.ts` | Serves pages from `site-html/`, blog posts from Neon, and the 404 page for anything else. |
 | `lib/posts.ts`, `site-html/_post-template.html` | Blog posts live in the Neon `posts` table and render into this template. |
+| `lib/post-layout.ts`, `public/site-post.css` | The single post page layout and the post cards. |
 | `app/(admin)/` | The admin dashboard at `/admin/` (see below). |
 | `public/site-track.js`, `app/api/track/route.ts` | First-party page view and click tracking for the dashboard. |
 | `db/schema.sql`, `neon.ts` | Database schema and Neon project config. |

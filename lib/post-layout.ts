@@ -9,7 +9,7 @@ import type { Post, PostSummary } from './posts';
 // The founder, as shown on the About Us page; the photo is that page's, cropped to the face.
 const AUTHOR = {
   name: 'Chinwe A. Ojiyi',
-  org: 'Founder, Shiloh Oak Behavioral Health',
+  org: 'Founder',
   url: '/about-us/',
   avatar: 'https://res.cloudinary.com/de4eej69n/images/f_auto,q_auto,c_thumb,g_face,w_160,h_160/v1759167400/Frame-6/Frame-6.jpg',
 };
@@ -73,7 +73,7 @@ export function storyCard(p: PostSummary, heading: 'h2' | 'h3' = 'h3') {
   const image = p.image
     ? `<img class="site-post-card-image" src="${escapeHtml(p.image)}" alt="" width="900" height="600" loading="lazy" decoding="async" style="object-position:${p.image_position}" />`
     : '<span class="site-post-card-image"></span>';
-  return `<li><article class="art-card">${image}<span class="art-card-kicker">Mental Health</span><${heading} class="art-card-title"><a href="/${p.slug}/">${escapeHtml(p.title)}</a></${heading}><div class="art-card-author">${authorBlock(AUTHOR.org, 48, false)}</div></article></li>`;
+  return `<li><article class="art-card">${image}<span class="art-card-kicker">Mental Health</span><${heading} class="art-card-title"><a href="/${p.slug}/">${escapeHtml(p.title)}</a></${heading}><div class="art-card-author">${authorBlock('Founder', 48, false)}</div></article></li>`;
 }
 
 export function postMain(post: Post, url: string, more: PostSummary[]) {
@@ -89,7 +89,7 @@ export function postMain(post: Post, url: string, more: PostSummary[]) {
           .join('')}</ol></nav>`
       : '';
   const stories = more.length
-    ? `<section class="art-more" aria-labelledby="art-more-title"><div class="art-wrap"><div class="art-more-head"><h2 id="art-more-title">More stories</h2><a href="/our-blog/">View all articles &rarr;</a></div><ul class="art-grid">${more
+    ? `<section class="art-more" aria-labelledby="art-more-title"><div class="art-wrap"><div class="art-more-head"><h2 id="art-more-title">More guides</h2><a href="/our-blog/">View all articles &rarr;</a></div><ul class="art-grid">${more
         .map((p) => storyCard(p))
         .join('')}</ul></div></section>`
     : '';

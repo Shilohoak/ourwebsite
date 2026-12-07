@@ -780,3 +780,6 @@ body div.wpforms-container form.wpforms-form :is(input, textarea)::placeholder {
 body div.wpforms-container form.wpforms-form .wpforms-field-label { font-size: 18px !important; }
 body div.wpforms-container form.wpforms-form .wpforms-field-sublabel { font-size: 15px !important; }
 body div.wpforms-container form.wpforms-form button[type='submit'] { min-height: 60px; font-size: 16px !important; }
+
+/* Tighter header: less space above and below the logo and menu. */
+.so-header .so-nav { padding-top: 10px; padding-bottom: 10px; }

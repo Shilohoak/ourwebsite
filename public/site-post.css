@@ -12,7 +12,7 @@
 }
 
 .art-page {
-  background: #fff;
+  background: #f4eee7;
   color: var(--art-ink);
 }
 
@@ -688,3 +688,8 @@ body.archive .ast-row {
 .art-grid .art-card .art-card-kicker { margin-top: 0.6rem; line-height: 1.3; }
 .art-grid .art-card .art-card-title { margin-top: 0.25rem; margin-bottom: 0.75rem; }
 @media (max-width: 700px) { .art-grid .art-card .art-card-kicker { margin-top: 0; } }
+
+/* "In this story" box: white, so it stands out on the cream page. */
+.art-page .art-toc,
+.art-page .art-toc.is-collapsible { background: #fff; border-radius: 14px; }
+.art-page .art-toc.is-collapsible button.art-toc-toggle { background: #fff; }

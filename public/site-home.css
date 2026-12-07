@@ -9,7 +9,7 @@
   --peach: #ffbc7d;
   --peach-soft: #fff0e2;
   --radius: 18px;
-  background: #fff;
+  background: #f4eee7;
   color: var(--body);
   font-family: 'Source Sans Pro', system-ui, sans-serif;
   font-size: 1.0625rem;
@@ -573,7 +573,7 @@
 
 /* Founder: heading and statement on the left; photo on the right; the rest full width below. */
 .so-home section.so-about,
-.so-home section.so-feeling + section.so-about { padding: clamp(3.5rem, 7vw, 6.5rem) 0; background: #fff; color: var(--ink); }
+.so-home section.so-feeling + section.so-about { padding: clamp(3.5rem, 7vw, 6.5rem) 0; background: #f4eee7; color: var(--ink); }
 .so-home .so-about .so-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); row-gap: 1.75rem; align-items: center; }
 .so-home .so-about-media { position: relative; }
 .so-home .so-about-more { grid-column: 1 / -1; }
@@ -620,7 +620,7 @@
 
 /* About page */
 .so-header a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; }
-.so-home section.so-name { background: #fff; }
+.so-home section.so-name { background: #f4eee7; }
 .so-home .so-creds-lead { max-width: 46rem; font-size: 1.25rem; line-height: 1.6; }
 .so-home .so-creds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }
 .so-home .so-creds li { margin: 0; padding: 2rem clamp(1.4rem, 3vw, 2.75rem); border: 1px solid #dde7e0; border-radius: 32px; background: #fff; }
@@ -712,3 +712,71 @@ body:has(.so-header:not(.so-header-solid) ~ .art-page) .art-head { padding-top: 
 @media (min-width: 901px) {
   .so-home section[aria-labelledby='so-expect-title'] .so-split > div > p:not(.so-eyebrow) { font-size: 23px; }
 }
+
+/* Header as it was before the redesign: cream bar, logo in its own colours, dark text. */
+.so-header.so-header-solid { background: #f4eee7; }
+.so-header.so-header-solid a { color: #1b1f29; }
+.so-header.so-header-solid .so-logo img { filter: none; }
+.so-header.so-header-solid a.so-pill { border-color: #3e5e49; background: #3e5e49; color: #fff; }
+.so-header.so-header-solid a.so-pill:hover { background: #2f4938; }
+.so-header.so-header-solid summary span { background: #1b1f29; }
+
+/* Homepage hero badge text. */
+.so-home .elementor-element-c903003 .elementor-button { font-size: 12px; }
+.so-home .elementor-element-c903003 .elementor-button-text { font-size: 12px; }
+
+/* Homepage hero CTAs: the peach and outlined buttons, inside the Elementor button widgets. */
+.so-home .elementor-element-e11b3e9 a.so-btn,
+.so-home .elementor-element-c94f5a0 a.so-btn { margin: 0; padding: 0.75rem 1.35rem; border-width: 2px; border-radius: 999px; font-size: 0.76rem; }
+.so-home .elementor-element-e11b3e9 a.so-btn .elementor-button-text,
+.so-home .elementor-element-c94f5a0 a.so-btn .elementor-button-text { font-size: inherit; color: inherit; }
+.so-home .elementor-element-e11b3e9 a.so-btn-peach { border-color: #ffbc7d !important; background: #ffbc7d !important; color: #1b1f29 !important; font-size: 0.76rem !important; padding: 0.75rem 1.35rem !important; }
+.so-home .elementor-element-c94f5a0 a.so-btn-ghost { border-color: rgba(255, 255, 255, 0.65) !important; background: transparent !important; color: #fff !important; font-size: 0.76rem !important; padding: 0.75rem 1.35rem !important; }
+.so-home .elementor-element-e11b3e9 a.so-btn-peach:hover,
+.so-home .elementor-element-c94f5a0 a.so-btn-ghost:hover { border-color: #fff !important; background: #fff !important; color: #1b1f29 !important; }
+
+/* The same rounded top-right corner on every page's hero, as on the homepage. */
+.so-hero, .so-page-hero { border-top-right-radius: 100px; overflow: hidden; }
+.art-hero { border-top-right-radius: 100px; }
+.art-blog-head { border-top-right-radius: 100px; overflow: hidden; }
+
+/* Homepage hero uses the About page's hero photo. */
+.so-home .elementor-1070 .elementor-element.elementor-element-8dd63a7:not(.elementor-motion-effects-element-type-background),
+.so-home .elementor-1070 .elementor-element.elementor-element-8dd63a7 > .elementor-motion-effects-container > .elementor-motion-effects-layer { background-image: url('/blog/service-consultation.webp') !important; background-position: center center !important; background-size: cover !important; }
+
+/* Site background: the header's cream instead of white. Cards and form fields stay white. */
+html, body, #page, .site, .site-content, .ast-container, .ast-separate-container, .ast-separate-container .ast-article-single, .ast-separate-container #primary { background-color: #f4eee7; }
+body, body.page, body.blog, body.privacy-policy { background-color: #f4eee7 !important; }
+body .elementor-872 .elementor-element-e22e670, body .elementor-872 .elementor-element-283a24f, body .elementor-3 .elementor-element-3d3f79f6 { background-color: #f4eee7 !important; }
+body.page-id-3 .ast-article-single, body.page-id-2257 .ast-article-single { background: #f4eee7 !important; }
+body .elementor-872 .elementor-element.elementor-element-e22e670,
+body .elementor-872 .elementor-element.elementor-element-283a24f,
+body .elementor-3 .elementor-element.elementor-element-3d3f79f6 { background-color: #f4eee7 !important; background: #f4eee7 !important; }
+body .elementor-2257 .elementor-element.elementor-element-5945809 { background-color: #f4eee7 !important; background: #f4eee7 !important; }
+
+/* Hero CTAs: same 50px height as the header's Patient Portal button, with room above them. */
+.so-header a.so-pill,
+.so-home .elementor-element-e11b3e9 a.so-btn,
+.so-home .elementor-element-c94f5a0 a.so-btn { box-sizing: border-box; height: 50px; padding-top: 0 !important; padding-bottom: 0 !important; display: inline-flex; align-items: center; justify-content: center; }
+.so-home .elementor-element-2eed0a1 { margin-top: 1.75rem; }
+
+/* Cream cards would vanish on the cream page, so they get a soft peach instead. */
+.so-home .so-conds li:nth-child(odd) { background: linear-gradient(180deg, #fff3e6, #ffdcb8); }
+.so-home .so-service-flip .so-service-text { background: linear-gradient(180deg, #fff3e6, #ffdcb8); }
+
+/* Smaller inner padding on the hero badge. */
+.so-home .elementor-element-c903003 a.elementor-button { padding: 8px 18px !important; }
+
+/* Hero paragraph, larger. */
+.so-home .elementor-element-2bfd8e5 p { font-size: 24px !important; line-height: 1.55 !important; }
+
+/* Contact page: the "We would love to hear from you" column and form sit on a white card. */
+body .elementor-872 .elementor-element.elementor-element-49baa4e { background-color: #fff !important; border-radius: 28px; padding: clamp(1.5rem, 3vw, 2.5rem) !important; }
+
+/* Contact form: larger fields and text. */
+body div.wpforms-container form.wpforms-form :is(input[type='text'], input[type='email'], input[type='tel']) { height: 60px !important; padding: 0 18px !important; font-size: 19px !important; border-radius: 10px !important; }
+body div.wpforms-container form.wpforms-form textarea { min-height: 170px !important; padding: 16px 18px !important; font-size: 19px !important; border-radius: 10px !important; }
+body div.wpforms-container form.wpforms-form :is(input, textarea)::placeholder { font-size: 19px; }
+body div.wpforms-container form.wpforms-form .wpforms-field-label { font-size: 18px !important; }
+body div.wpforms-container form.wpforms-form .wpforms-field-sublabel { font-size: 15px !important; }
+body div.wpforms-container form.wpforms-form button[type='submit'] { min-height: 60px; font-size: 16px !important; }

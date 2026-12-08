@@ -36,7 +36,7 @@ const IMAGE_ALT = {
 
 const INSURERS = 'Aetna, UnitedHealthcare, Cigna, Quest Behavioral Health, Optum Health, and BlueCross BlueShield of Texas.';
 
-const SHARE_IMAGE = `${ORIGIN}/wp-content/uploads/2025/08/consultation-photo.jpg`;
+const SHARE_IMAGE = `${ORIGIN}/blog/service-consultation.webp`;
 
 // Pages whose WordPress description is missing, too long or has a typo.
 const DESCRIPTIONS = {
@@ -206,7 +206,7 @@ function removeDeadDomain(html) {
     // /free-consult only redirects to /free-consultation/; link the page itself so search engines see no redirect.
     .replace(/(https?:\/\/(?:www\.)?shilohoak\.(?:org|health))?\/free-consult\/?(?=["'])/g, '/free-consultation/')
     .replace(/support@shilohoak\.org/g, 'support@shilohoak.health')
-    .replace(/https?:(\\?\/){2}shilohoak\.org\\?\/wp-content\\?\/uploads\\?\/2025\\?\/08\\?\/ChatGPT-Image-Aug-9-2025-06_44_19-PM[^"'\s,&]*/g, '/wp-content/uploads/2025/08/consultation-photo.jpg')
+    .replace(/https?:(\\?\/){2}shilohoak\.org\\?\/wp-content\\?\/uploads\\?\/2025\\?\/08\\?\/ChatGPT-Image-Aug-9-2025-06_44_19-PM[^"'\s,&]*/g, '/blog/service-consultation.webp')
     .replace(/https?:\/\/shilohoak\.org\/wp-content\/uploads\/2025\/08\/download-1png\.png/g, blank)
     .replace(/https?:\\\/\\\/shilohoak\.org\\\//g, '\\/')
     .replace(/https?:\/\/shilohoak\.org\//g, '/');

@@ -63,34 +63,3 @@
     if (link) link.focus({ preventScroll: true });
   });
 })();
-
-// Small screens: the "In this story" list starts closed, behind a button with a chevron.
-(function () {
-  var nav = document.querySelector('.art-toc');
-  var label = nav && nav.querySelector('.art-toc-label');
-  var list = nav && nav.querySelector('ol');
-  if (!label || !list) return;
-  list.id = list.id || 'art-toc-list';
-
-  var button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'art-toc-toggle';
-  button.setAttribute('aria-controls', list.id);
-  button.setAttribute('aria-expanded', 'false');
-  button.innerHTML = '<span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-  button.firstChild.textContent = label.textContent;
-  nav.insertBefore(button, list);
-  nav.classList.add('is-collapsible');
-
-  function setOpen(open) {
-    nav.classList.toggle('is-open', open);
-    button.setAttribute('aria-expanded', String(open));
-  }
-  button.addEventListener('click', function () {
-    setOpen(!nav.classList.contains('is-open'));
-  });
-  // Picking a section closes the list again.
-  list.addEventListener('click', function (e) {
-    if (e.target.closest('a')) setOpen(false);
-  });
-})();

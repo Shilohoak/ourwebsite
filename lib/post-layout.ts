@@ -1,9 +1,10 @@
 import { escapeHtml, stripTags } from './html-text';
 import { slugify } from './post-derive';
 import type { Post, PostSummary } from './posts';
+import { BOOKING } from './site-footer.mjs';
 
 // The body of a single blog post page, styled by public/site-post.css:
-// header (back link, title, author, share), cover photo, "In this story" list beside the text,
+// header (back link, title, author, share), cover photo, call-to-action banner beside the text,
 // author line and "More stories" cards. Dropped into <!--post-main--> in site-html/_post-template.html.
 
 // The founder, as shown on the About Us page; the photo is that page's, cropped to the face.
@@ -77,17 +78,12 @@ export function storyCard(p: PostSummary, heading: 'h2' | 'h3' = 'h3') {
 }
 
 export function postMain(post: Post, url: string, more: PostSummary[]) {
-  const { html, toc } = sections(post.content.trim());
+  const { html } = sections(post.content.trim());
   const detail = [longDate(post.published_at), post.read_time].filter(Boolean).map(escapeHtml).join(' · ');
   const cover = post.image
     ? `<figure class="art-cover"><img src="${escapeHtml(post.image)}" alt="${escapeHtml(post.image_alt)}" width="900" height="600" fetchpriority="high" style="object-position:${post.image_position}" /></figure>`
     : '';
-  const nav =
-    toc.length > 1
-      ? `<nav class="art-toc" aria-labelledby="art-toc-label"><span class="art-toc-label" id="art-toc-label">In this story</span><ol>${toc
-          .map((s) => `<li><a href="#${s.id}">${escapeHtml(s.text)}</a></li>`)
-          .join('')}</ol></nav>`
-      : '';
+  const nav = `<aside class="art-side-banner" aria-labelledby="art-side-banner-title"><h2 id="art-side-banner-title">Your Path to Better Mental Health Starts Here</h2><p>Connect with a compassionate provider who listens, understands, and helps you move forward.</p><a class="art-side-banner-solid" href="${BOOKING}" target="_blank" rel="noopener">Schedule a consultation</a><a href="tel:+12103389701">(210) 338-9701</a></aside>`;
   const stories = more.length
     ? `<section class="art-more" aria-labelledby="art-more-title"><div class="art-wrap"><div class="art-more-head"><h2 id="art-more-title">More guides</h2><a href="/our-blog/">View all articles &rarr;</a></div><ul class="art-grid">${more
         .map((p) => storyCard(p))
@@ -104,12 +100,12 @@ export function postMain(post: Post, url: string, more: PostSummary[]) {
 </header>
 </div>
 ${cover}
-<div class="art-body art-wrap${nav ? '' : ' art-body-plain'}">
-${nav}
+<div class="art-body art-wrap">
 <article class="art-prose">
 ${html}
 <div class="art-author">${authorBlock(AUTHOR.org, 48)}</div>
 </article>
+${nav}
 </div>
 ${stories}
 </main>`;

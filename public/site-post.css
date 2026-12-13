@@ -179,9 +179,9 @@
 /* Contents list and text */
 .art-body {
   display: grid;
-  grid-template-columns: 220px minmax(0, 680px);
+  grid-template-columns: minmax(0, 680px) 380px;
   justify-content: center;
-  column-gap: clamp(2.5rem, 7vw, 6rem);
+  column-gap: clamp(2rem, 5vw, 4rem);
   padding-top: clamp(2.5rem, 6vw, 4.5rem);
   padding-bottom: clamp(3rem, 7vw, 5.5rem);
 }
@@ -190,45 +190,53 @@
   grid-template-columns: minmax(0, 680px);
 }
 
-.art-toc {
+/* Call-to-action banner beside the article text (replaces the old contents list). */
+.art-side-banner {
   position: sticky;
   top: 32px;
   align-self: start;
-  max-height: calc(100vh - 64px);
-  overflow-y: auto;
+  padding: 1.75rem 1.5rem;
+  border-radius: 14px;
+  background: var(--art-green) url('/wp-content/uploads/2025/08/Frame-14.svg') center / cover no-repeat;
+  color: #fff;
 }
 
-.art-toc-label {
-  display: block;
-  margin-bottom: 0.9rem;
-  color: var(--art-muted);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+.art-page .art-side-banner h2 {
+  margin: 0;
+  color: #fff;
+  font-family: var(--art-display);
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.art-page .art-side-banner p {
+  margin: 0.75rem 0 0;
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.art-page .art-side-banner a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-decoration: none;
   text-transform: uppercase;
 }
 
-.art-toc ol {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.art-page .art-toc a {
-  color: var(--art-body);
-  font-size: 0.9rem;
-  line-height: 1.4;
-  text-decoration: none;
-}
-
-.art-page .art-toc a:hover {
-  color: var(--art-green);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
+.art-page .art-side-banner p + a { margin-top: 1.25rem; }
+.art-page .art-side-banner a.art-side-banner-solid { background: #fff; color: var(--art-green); }
+.art-page .art-side-banner a:hover { background: #ffbc7d; border-color: #ffbc7d; color: var(--art-green-dark); }
+.art-page .art-side-banner a:focus-visible { outline: 2px solid #ffbc7d; outline-offset: 3px; }
 
 .art-prose {
   min-width: 0;
@@ -452,14 +460,9 @@ body.archive .ast-row {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .art-toc {
-    position: static;
-    max-height: none;
-    margin-bottom: 2rem;
-    padding: 1.25rem;
-    border-radius: 14px;
-    background: var(--art-soft);
-  }
+  /* The same call to action closes every page, so skip the side banner on small screens. */
+  .art-side-banner { display: none; }
+
 }
 
 /* Heading on /our-blog/ */
@@ -556,54 +559,6 @@ body.archive .ast-row {
   color: #fff;
 }
 
-/* "In this story" opens and closes on small screens (public/site-post.js). */
-.art-toc-toggle {
-  display: none;
-}
-
-@media (max-width: 900px) {
-  .art-toc.is-collapsible .art-toc-label {
-    display: none;
-  }
-
-  .art-page .art-toc.is-collapsible button.art-toc-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    width: 100%;
-    min-height: 44px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--art-muted);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    text-align: left;
-    cursor: pointer;
-  }
-
-  .art-toc-toggle svg {
-    flex: 0 0 auto;
-    transition: transform 0.2s;
-  }
-
-  .art-toc.is-open .art-toc-toggle svg {
-    transform: rotate(180deg);
-  }
-
-  .art-toc.is-collapsible:not(.is-open) ol {
-    display: none;
-  }
-
-  .art-toc.is-collapsible {
-    padding-top: 0.75rem;
-    padding-bottom: 0.75rem;
-  }
-}
-
 /* "All articles" sits at the left on small screens. */
 @media (max-width: 900px) {
   .art-page a.art-back {
@@ -688,11 +643,6 @@ body.archive .ast-row {
 .art-grid .art-card .art-card-kicker { margin-top: 0.6rem; line-height: 1.3; }
 .art-grid .art-card .art-card-title { margin-top: 0.25rem; margin-bottom: 0.75rem; }
 @media (max-width: 700px) { .art-grid .art-card .art-card-kicker { margin-top: 0; } }
-
-/* "In this story" box: white, so it stands out on the cream page. */
-.art-page .art-toc,
-.art-page .art-toc.is-collapsible { background: #fff; border-radius: 14px; }
-.art-page .art-toc.is-collapsible button.art-toc-toggle { background: #fff; }
 
 /* Post header: title and date line up on the left with the back link and author. */
 .art-head { text-align: left; }
